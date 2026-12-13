@@ -1,3 +1,6 @@
+/* ==========================================================================
+   HEADER & IDENTITAS PEGAWAI
+   ========================================================================== */
 .peg-header {
   background: linear-gradient(155deg, #6D4CFF 0%, #8366FF 100%);
   color: #FFFFFF;
@@ -31,6 +34,9 @@
   margin-top: 3px;
 }
 
+/* ==========================================================================
+   KARTU, REKAP & BARIS INFORMASI
+   ========================================================================== */
 .peg-card {
   background: #FFFFFF;
   border: 1px solid var(--border-soft);
@@ -90,6 +96,9 @@
   text-align: right;
 }
 
+/* ==========================================================================
+   FORM & TOMBOL AKSI PEGAWAI
+   ========================================================================== */
 .peg-field {
   margin-bottom: 12px;
 }
@@ -109,10 +118,12 @@
   padding: 10px 12px;
   border: 1.5px solid var(--border-soft);
   border-radius: 12px;
+  font-family: inherit;
   font-size: 12.5px;
   background: #FFFFFF;
   color: var(--text-main);
   outline: none;
+  transition: border-color 0.18s ease;
 }
 
 .peg-input:focus,
@@ -167,29 +178,9 @@
   margin-top: 10px;
 }
 
-.camera-box {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #1E1B2E;
-  position: relative;
-  margin-bottom: 10px;
-}
-
-.camera-box video,
-.camera-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.peg-nav {
-  grid-template-columns: repeat(5, 1fr);
-}
-
-/* Bottom Nav Pegawai dengan tombol tengah menonjol */
+/* ==========================================================================
+   BOTTOM NAVIGATION (5 MENU DENGAN FINGERPRINT MENONJOL)
+   ========================================================================== */
 .peg-nav {
   grid-template-columns: repeat(5, 1fr);
   overflow: visible;
@@ -211,6 +202,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .nav-btn-center.active .fingerprint-fab {
@@ -223,7 +215,9 @@
   font-size: 10.5px;
 }
 
-/* Halaman Presensi ala referensi visual */
+/* ==========================================================================
+   HALAMAN PRESENSI (PETA LOKASI & DETAIL JADWAL)
+   ========================================================================== */
 .presensi-map-stage {
   position: relative;
   width: 100%;
@@ -363,75 +357,138 @@
   background: var(--primary-dark);
 }
 
-/* Modal Kamera & Kirim Presensi */
-.selfie-modal-backdrop {
+/* ==========================================================================
+   LAYAR 1: KAMERA SELFIE FULLSCREEN (KEDIP 1X)
+   ========================================================================== */
+.camera-fullscreen-stage {
   position: fixed;
   inset: 0;
-  background: rgba(30, 27, 46, 0.55);
+  background: #12101C;
+  z-index: 55;
   display: none;
-  align-items: flex-end;
-  justify-content: center;
-  z-index: 45;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-.selfie-modal-backdrop.show {
+.camera-fullscreen-stage.show {
   display: flex;
 }
 
-.selfie-modal-sheet {
+.camera-fullscreen-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 440px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: #FFFFFF;
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
-  padding: 20px 18px 28px;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
 }
 
-.liveness-bar {
+.camera-hud-top {
+  position: relative;
+  z-index: 2;
+  padding: 18px 18px 14px;
+  background: linear-gradient(180deg, rgba(18, 16, 28, 0.72) 0%, rgba(18, 16, 28, 0) 100%);
+  color: #FFFFFF;
+}
+
+.camera-hud-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  background: var(--primary-soft);
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  padding: 9px 12px;
-  margin-bottom: 10px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-main);
+  gap: 10px;
 }
 
-.blink-counter-pill {
+.camera-close-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blink-1x-badge {
   background: var(--primary);
   color: #FFFFFF;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
   border-radius: 999px;
-  white-space: nowrap;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.face-guide-box {
-  position: absolute;
-  inset: 0;
+.camera-status-caption {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.camera-hud-bottom {
+  position: relative;
+  z-index: 2;
+  padding: 18px 18px 28px;
+  background: linear-gradient(0deg, rgba(18, 16, 28, 0.78) 0%, rgba(18, 16, 28, 0) 100%);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  pointer-events: none;
+  gap: 10px;
 }
 
-.face-oval-guide {
-  width: 54%;
-  height: 76%;
-  border: 2.5px dashed rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-  box-shadow: 0 0 0 999px rgba(30, 27, 46, 0.25);
+.btn-manual-snap {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.face-oval-guide.verified {
-  border-style: solid;
-  border-color: #22C55E;
+/* ==========================================================================
+   LAYAR 2: PRATINJAU SELFIE & KONFIRMASI PRESENSI
+   ========================================================================== */
+.confirm-selfie-stage {
+  position: fixed;
+  inset: 0;
+  background: #FFFFFF;
+  z-index: 56;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 18px 18px 28px;
+}
+
+.confirm-selfie-stage.show {
+  display: flex;
+}
+
+.confirm-photo-box {
+  width: 100%;
+  flex: 1;
+  min-height: 290px;
+  max-height: 420px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #12101C;
+  border: 1px solid var(--border-soft);
+  margin-bottom: 14px;
+}
+
+.confirm-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.confirm-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
 }

@@ -98,7 +98,7 @@
         </div>
       </section>
 
-      <button type="button" class="btn-lanjutkan-full" onclick="openSelfieModal()">LANJUTKAN</button>
+      <button type="button" class="btn-lanjutkan-full" onclick="openSelfieCamera()">LANJUTKAN</button>
     </main>
 
     <!-- Bottom Nav Pegawai (Tombol Tengah Fingerprint Menonjol) -->
@@ -140,44 +140,47 @@
     </nav>
   </div>
 
-  <!-- LAYAR KAMERA SELFIE + FACE DETECTION (KEDIP 2X) + KETERANGAN + ULANGI FOTO + KIRIM -->
-  <div id="selfieModal" class="selfie-modal-backdrop" role="dialog" aria-modal="true">
-    <div class="selfie-modal-sheet">
-      <div class="item-top" style="margin-bottom:10px;">
-        <h2 class="section-title" style="margin-bottom:0;">Kamera Selfie Presensi</h2>
-        <button type="button" class="btn-refresh" style="color:#6D4CFF; background:#F6F3FF; border-color:#ECE9F6;" onclick="closeSelfieModal()">Tutup</button>
-      </div>
+  <!-- LAYAR 1: KAMERA SELFIE PENUH SATU LAYAR (KEDIP 1X) -->
+  <div id="cameraFullscreenStage" class="camera-fullscreen-stage" role="dialog" aria-modal="true" aria-label="Kamera Selfie">
+    <video id="cameraVideo" class="camera-fullscreen-video" autoplay playsinline muted></video>
 
-      <div class="liveness-bar">
-        <span id="faceStatusText">Arahkan wajah ke kamera &amp; berkedip 2 kali...</span>
-        <span id="blinkCountBadge" class="blink-counter-pill">Kedip: 0 / 2</span>
+    <div class="camera-hud-top">
+      <div class="camera-hud-row">
+        <button type="button" class="camera-close-btn" onclick="closeAllSelfieStages()">Batal</button>
+        <span id="blink1xBadge" class="blink-1x-badge">Kedip: 0 / 1</span>
       </div>
+      <div id="cameraGuideText" class="camera-status-caption">Arahkan wajah ke kamera lalu berkedip 1 kali</div>
+    </div>
 
-      <div class="camera-box">
-        <video id="cameraVideo" autoplay playsinline muted></video>
-        <div id="faceGuideOverlay" class="face-guide-box">
-          <div id="faceOvalGuide" class="face-oval-guide"></div>
-        </div>
-        <img id="selfiePreview" alt="Hasil foto selfie" style="display:none;" />
-      </div>
+    <div class="camera-hud-bottom">
+      <button type="button" id="btnManualSnap" class="btn-manual-snap" style="display:none;" onclick="captureSelfieAndProceed()">
+        Ambil Foto Sekarang
+      </button>
+    </div>
+  </div>
 
-      <div class="peg-field">
-        <label for="tipeAbsen" class="peg-label">Tipe Presensi</label>
-        <select id="tipeAbsen" class="peg-select">
-          <option value="Masuk">Absen Masuk</option>
-          <option value="Pulang">Absen Pulang</option>
-        </select>
-      </div>
+  <!-- LAYAR 2: PRATINJAU SELFIE, KETERANGAN (OPSIONAL), ULANGI FOTO, KIRIM PRESENSI -->
+  <div id="confirmSelfieStage" class="confirm-selfie-stage" role="dialog" aria-modal="true" aria-label="Konfirmasi Selfie Presensi">
+    <div class="confirm-photo-box">
+      <img id="selfiePreview" alt="Hasil foto selfie presensi" />
+    </div>
 
-      <div class="peg-field">
-        <label for="keteranganPresensi" class="peg-label">Keterangan (Opsional)</label>
-        <textarea id="keteranganPresensi" class="peg-textarea" rows="2" placeholder="Keterangan (Opsional)"></textarea>
-      </div>
+    <div class="peg-field">
+      <label for="tipeAbsen" class="peg-label">Tipe Presensi</label>
+      <select id="tipeAbsen" class="peg-select">
+        <option value="Masuk">Absen Masuk</option>
+        <option value="Pulang">Absen Pulang</option>
+      </select>
+    </div>
 
-      <div class="btn-pair" style="margin-bottom:10px;">
-        <button type="button" id="btnUlangiFoto" class="peg-btn-outline" onclick="ulangiFoto()">Ulangi Foto</button>
-        <button type="button" id="btnKirimPresensi" class="peg-btn-primary" onclick="kirimPresensi()" disabled>Kirim</button>
-      </div>
+    <div class="peg-field">
+      <label for="keteranganPresensi" class="peg-label">Keterangan (Opsional)</label>
+      <textarea id="keteranganPresensi" class="peg-textarea" rows="2" placeholder="Keterangan (Opsional)"></textarea>
+    </div>
+
+    <div class="confirm-actions-stack">
+      <button type="button" id="btnUlangiFoto" class="peg-btn-outline" onclick="ulangiFoto()">Ulangi Foto</button>
+      <button type="button" id="btnKirimPresensi" class="peg-btn-primary" onclick="kirimPresensi()">Kirim Presensi</button>
     </div>
   </div>
 
@@ -199,15 +202,15 @@
     let userMarker = null;
     let kantorCircle = null;
 
-    // Face & 2x blink liveness state
-    let blinkCount = 0;
-    let eyesClosedFrame = false;
-    let lastBlinkTime = 0;
-    let livenessTimer = null;
-    let nativeFaceDetector = null;
-    let prevEyeBrightness = null;
-    const analysisCanvas = document.createElement("canvas");
-    const analysisCtx = analysisCanvas.getContext("2d", { willReadFrequently: true });
+    // State deteksi kedipan mata 1x
+    let blinkDone = false;
+    let eyeClosedAt = 0;
+    let isEyeCurrentlyClosed = false;
+    let eyeBaseline = null;
+    let blinkPollTimer = null;
+    let manualFallbackTimer = null;
+    const blinkCanvas = document.createElement("canvas");
+    const blinkCtx = blinkCanvas.getContext("2d", { willReadFrequently: true });
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -331,205 +334,156 @@
       showToast("Memperbarui waktu dan lokasi GPS...");
     }
 
-    function resetLivenessState() {
-      blinkCount = 0;
-      eyesClosedFrame = false;
-      lastBlinkTime = 0;
-      prevEyeBrightness = null;
+    function resetBlinkDetection() {
+      blinkDone = false;
+      eyeClosedAt = 0;
+      isEyeCurrentlyClosed = false;
+      eyeBaseline = null;
       selfieBase64 = "";
-      document.getElementById("blinkCountBadge").textContent = "Kedip: 0 / 2";
-      document.getElementById("faceStatusText").textContent = "Arahkan wajah ke kamera & berkedip 2 kali...";
-      document.getElementById("faceOvalGuide").classList.remove("verified");
-      document.getElementById("btnKirimPresensi").disabled = true;
+      document.getElementById("blink1xBadge").textContent = "Kedip: 0 / 1";
+      document.getElementById("cameraGuideText").textContent = "Arahkan wajah ke kamera lalu berkedip 1 kali";
+      document.getElementById("btnManualSnap").style.display = "none";
     }
 
-    function registerBlinkEvent() {
-      const now = Date.now();
-      if (now - lastBlinkTime < 220) return;
-      lastBlinkTime = now;
+    function getEyeBandLuma() {
+      const video = document.getElementById("cameraVideo");
+      if (!mediaStream || !video.videoWidth || !video.videoHeight) return null;
 
-      if (blinkCount < 2) {
-        blinkCount += 1;
-        document.getElementById("blinkCountBadge").textContent = `Kedip: ${blinkCount} / 2`;
-      }
+      blinkCanvas.width = 120;
+      blinkCanvas.height = 160;
+      blinkCtx.drawImage(video, 0, 0, blinkCanvas.width, blinkCanvas.height);
 
-      if (blinkCount >= 2) {
-        document.getElementById("faceStatusText").textContent = "Wajah & kedipan 2x terverifikasi. Mengambil foto...";
-        document.getElementById("faceOvalGuide").classList.add("verified");
-        setTimeout(() => {
-          if (!selfieBase64 && mediaStream) {
-            captureSelfieAutomatic();
-          }
-        }, 250);
-      } else {
-        document.getElementById("faceStatusText").textContent = "Bagus! Berkedip 1 kali lagi...";
-      }
-    }
+      const sx = Math.floor(blinkCanvas.width * 0.25);
+      const sy = Math.floor(blinkCanvas.height * 0.34);
+      const sw = Math.floor(blinkCanvas.width * 0.5);
+      const sh = Math.floor(blinkCanvas.height * 0.14);
 
-    function computeRegionBrightness(x, y, w, h) {
-      if (w <= 2 || h <= 2) return 0;
-      const sx = Math.max(0, Math.floor(x));
-      const sy = Math.max(0, Math.floor(y));
-      const sw = Math.min(analysisCanvas.width - sx, Math.floor(w));
-      const sh = Math.min(analysisCanvas.height - sy, Math.floor(h));
-      if (sw <= 0 || sh <= 0) return 0;
-
-      const img = analysisCtx.getImageData(sx, sy, sw, sh).data;
-      let sum = 0;
+      const pixels = blinkCtx.getImageData(sx, sy, sw, sh).data;
+      let total = 0;
       let count = 0;
-      for (let i = 0; i < img.length; i += 16) {
-        sum += 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+      for (let i = 0; i < pixels.length; i += 12) {
+        total += 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
         count++;
       }
-      return count ? sum / count : 0;
+      return count ? total / count : null;
     }
 
-    async function evaluateFaceAndBlink() {
-      const video = document.getElementById("cameraVideo");
-      if (!mediaStream || !video.videoWidth || selfieBase64) return;
+    function pollBlinkOnce() {
+      if (blinkDone || selfieBase64) return;
+      const luma = getEyeBandLuma();
+      if (luma === null) return;
 
-      analysisCanvas.width = 160;
-      analysisCanvas.height = 120;
-      analysisCtx.drawImage(video, 0, 0, analysisCanvas.width, analysisCanvas.height);
-
-      let hasFace = false;
-      let eyeBox = {
-        x: analysisCanvas.width * 0.3,
-        y: analysisCanvas.height * 0.34,
-        w: analysisCanvas.width * 0.4,
-        h: analysisCanvas.height * 0.14
-      };
-
-      if (nativeFaceDetector) {
-        try {
-          const faces = await nativeFaceDetector.detect(analysisCanvas);
-          if (faces && faces.length > 0) {
-            hasFace = true;
-            const box = faces[0].boundingBox;
-            eyeBox = {
-              x: box.x + box.width * 0.18,
-              y: box.y + box.height * 0.28,
-              w: box.width * 0.64,
-              h: box.height * 0.16
-            };
-          }
-        } catch (_) {
-          hasFace = true;
-        }
-      } else {
-        // Fallback deteksi wajah pada area tengah frame
-        const centerBright = computeRegionBrightness(
-          analysisCanvas.width * 0.28,
-          analysisCanvas.height * 0.2,
-          analysisCanvas.width * 0.44,
-          analysisCanvas.height * 0.6
-        );
-        hasFace = centerBright > 35;
-      }
-
-      if (!hasFace) {
-        document.getElementById("faceStatusText").textContent = "Wajah belum terlihat di frame kamera.";
-        prevEyeBrightness = null;
+      if (eyeBaseline === null) {
+        eyeBaseline = luma;
         return;
       }
 
-      const currentEyeBright = computeRegionBrightness(eyeBox.x, eyeBox.y, eyeBox.w, eyeBox.h);
-      if (prevEyeBrightness !== null) {
-        const dropRatio = (prevEyeBrightness - currentEyeBright) / Math.max(1, prevEyeBrightness);
-        const recoveryRatio = (currentEyeBright - prevEyeBrightness) / Math.max(1, currentEyeBright);
+      const now = Date.now();
+      const dropRatio = (eyeBaseline - luma) / Math.max(1, eyeBaseline);
 
-        if (!eyesClosedFrame && dropRatio > 0.11) {
-          eyesClosedFrame = true;
-        } else if (eyesClosedFrame && recoveryRatio > 0.09) {
-          eyesClosedFrame = false;
-          registerBlinkEvent();
+      if (!isEyeCurrentlyClosed && dropRatio > 0.065) {
+        isEyeCurrentlyClosed = true;
+        eyeClosedAt = now;
+      } else if (isEyeCurrentlyClosed) {
+        const elapsed = now - eyeClosedAt;
+        const recovered = luma >= eyeBaseline * 0.955;
+
+        if (recovered && elapsed >= 90 && elapsed <= 1100) {
+          isEyeCurrentlyClosed = false;
+          blinkDone = true;
+          document.getElementById("blink1xBadge").textContent = "Kedip: 1 / 1";
+          document.getElementById("cameraGuideText").textContent = "Kedipan 1x terdeteksi! Mengambil foto...";
+          stopBlinkDetection();
+          setTimeout(() => captureSelfieAndProceed(), 200);
+        } else if (elapsed > 1100) {
+          isEyeCurrentlyClosed = false;
+          eyeBaseline = luma;
         }
       }
-      prevEyeBrightness = currentEyeBright;
-    }
 
-    function startBlinkLoop() {
-      clearInterval(livenessTimer);
-      if ("FaceDetector" in window) {
-        try {
-          nativeFaceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
-        } catch (_) {
-          nativeFaceDetector = null;
-        }
+      if (!isEyeCurrentlyClosed) {
+        eyeBaseline = eyeBaseline * 0.88 + luma * 0.12;
       }
-      livenessTimer = setInterval(evaluateFaceAndBlink, 140);
     }
 
-    function stopBlinkLoop() {
-      clearInterval(livenessTimer);
-      livenessTimer = null;
+    function startBlinkDetection() {
+      stopBlinkDetection();
+      blinkPollTimer = setInterval(pollBlinkOnce, 100);
+      manualFallbackTimer = setTimeout(() => {
+        if (!blinkDone && !selfieBase64) {
+          document.getElementById("btnManualSnap").style.display = "inline-block";
+        }
+      }, 4500);
+    }
+
+    function stopBlinkDetection() {
+      clearInterval(blinkPollTimer);
+      clearTimeout(manualFallbackTimer);
+      blinkPollTimer = null;
+      manualFallbackTimer = null;
     }
 
     async function startFrontCamera() {
       try {
-        stopBlinkLoop();
+        stopBlinkDetection();
         if (mediaStream) {
           mediaStream.getTracks().forEach(t => t.stop());
         }
         const video = document.getElementById("cameraVideo");
-        const img = document.getElementById("selfiePreview");
-        const guide = document.getElementById("faceGuideOverlay");
-
-        img.style.display = "none";
-        video.style.display = "block";
-        guide.style.display = "flex";
-
         mediaStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user" },
           audio: false
         });
         video.srcObject = mediaStream;
-        startBlinkLoop();
+        startBlinkDetection();
       } catch (err) {
         showToast("Kamera depan gagal diakses: " + (err.message || "izin ditolak"));
       }
     }
 
-    function captureSelfieAutomatic() {
+    function captureSelfieAndProceed() {
       const video = document.getElementById("cameraVideo");
-      const img = document.getElementById("selfiePreview");
-      const guide = document.getElementById("faceGuideOverlay");
-      if (!mediaStream || !video.videoWidth) return;
+      if (!mediaStream || !video.videoWidth) {
+        showToast("Kamera belum siap.");
+        return;
+      }
 
       const canvas = document.createElement("canvas");
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       const ctx = canvas.getContext("2d");
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-      selfieBase64 = canvas.toDataURL("image/jpeg", 0.78);
-      img.src = selfieBase64;
-      img.style.display = "block";
-      video.style.display = "none";
-      guide.style.display = "none";
-
-      stopBlinkLoop();
+      selfieBase64 = canvas.toDataURL("image/jpeg", 0.8);
+      stopBlinkDetection();
       mediaStream.getTracks().forEach(t => t.stop());
       mediaStream = null;
 
-      document.getElementById("faceStatusText").textContent = "Foto selfie siap. Klik Kirim atau Ulangi Foto.";
-      document.getElementById("btnKirimPresensi").disabled = false;
+      document.getElementById("selfiePreview").src = selfieBase64;
+      document.getElementById("cameraFullscreenStage").classList.remove("show");
+      document.getElementById("confirmSelfieStage").classList.add("show");
     }
 
     function ulangiFoto() {
-      resetLivenessState();
+      document.getElementById("confirmSelfieStage").classList.remove("show");
+      resetBlinkDetection();
+      document.getElementById("cameraFullscreenStage").classList.add("show");
       startFrontCamera();
     }
 
-    function openSelfieModal() {
-      resetLivenessState();
-      document.getElementById("selfieModal").classList.add("show");
+    function openSelfieCamera() {
+      resetBlinkDetection();
+      document.getElementById("confirmSelfieStage").classList.remove("show");
+      document.getElementById("cameraFullscreenStage").classList.add("show");
       startFrontCamera();
     }
 
-    function closeSelfieModal() {
-      stopBlinkLoop();
-      document.getElementById("selfieModal").classList.remove("show");
+    function closeAllSelfieStages() {
+      stopBlinkDetection();
+      document.getElementById("cameraFullscreenStage").classList.remove("show");
+      document.getElementById("confirmSelfieStage").classList.remove("show");
       if (mediaStream) {
         mediaStream.getTracks().forEach(t => t.stop());
         mediaStream = null;
@@ -538,8 +492,8 @@
 
     async function kirimPresensi() {
       if (!currentUser || !currentUser.id_pegawai) return;
-      if (blinkCount < 2 || !selfieBase64) {
-        showToast("Selesaikan face detection & berkedip 2 kali terlebih dahulu.");
+      if (!selfieBase64) {
+        showToast("Foto selfie belum tersedia.");
         return;
       }
       if (!currentCoords) {
@@ -562,7 +516,7 @@
           foto_base64: selfieBase64,
           keterangan: document.getElementById("keteranganPresensi").value.trim()
         });
-        closeSelfieModal();
+        closeAllSelfieStages();
         showToast(res.message || "Presensi berhasil dicatat.");
         setTimeout(() => {
           window.location.href = "beranda.html";
@@ -570,7 +524,7 @@
       } catch (err) {
         showToast(err.message || "Gagal mengirim presensi.");
         btn.disabled = false;
-        btn.textContent = "Kirim";
+        btn.textContent = "Kirim Presensi";
       }
     }
 
@@ -581,6 +535,9 @@
         const jamMasukAktual = today.jam_masuk || "--:--";
         const jamPulangAktual = today.jam_pulang || "--:--";
         document.getElementById("jamKerjaAktualText").textContent = `${jamMasukAktual} - ${jamPulangAktual}`;
+        if (today.jam_masuk && !today.jam_pulang) {
+          document.getElementById("tipeAbsen").value = "Pulang";
+        }
       } catch (_) {
         document.getElementById("jamKerjaAktualText").textContent = "--:-- - --:--";
       }
