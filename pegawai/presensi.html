@@ -140,7 +140,7 @@
     </nav>
   </div>
 
-  <!-- LAYAR 1: KAMERA SELFIE PENUH SATU LAYAR (KEDIP 1X) -->
+  <!-- LAYAR 1: KAMERA SELFIE PENUH SATU LAYAR (FACE DETECTION + KEDIP 1X) -->
   <div id="cameraFullscreenStage" class="camera-fullscreen-stage" role="dialog" aria-modal="true" aria-label="Kamera Selfie">
     <video id="cameraVideo" class="camera-fullscreen-video" autoplay playsinline muted></video>
 
@@ -149,7 +149,7 @@
         <button type="button" class="camera-close-btn" onclick="closeAllSelfieStages()">Batal</button>
         <span id="blink1xBadge" class="blink-1x-badge">Kedip: 0 / 1</span>
       </div>
-      <div id="cameraGuideText" class="camera-status-caption">Arahkan wajah ke kamera lalu berkedip 1 kali</div>
+      <div id="cameraGuideText" class="camera-status-caption">Memuat model deteksi wajah...</div>
     </div>
 
     <div class="camera-hud-bottom">
@@ -184,6 +184,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../api.js"></script>
   <script>
@@ -192,6 +193,7 @@
       "Januari", "Februari", "Maret", "April", "Mei", "Juni",
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
+    const FACE_MODEL_URL = "../models";
 
     let currentUser = null;
     let currentCoords = null;
@@ -202,15 +204,16 @@
     let userMarker = null;
     let kantorCircle = null;
 
-    // State deteksi kedipan mata 1x
+    // State face detection & kedip 1x via models/
+    let faceModelsReady = false;
     let blinkDone = false;
+    let isEyeClosed = false;
     let eyeClosedAt = 0;
-    let isEyeCurrentlyClosed = false;
-    let eyeBaseline = null;
-    let blinkPollTimer = null;
-    let manualFallbackTimer = null;
-    const blinkCanvas = document.createElement("canvas");
-    const blinkCtx = blinkCanvas.getContext("2d", { willReadFrequently: true });
+    let livenessLoopId = null;
+    let isDetectingFrame = false;
+
+    const livenessCanvas = document.createElement("canvas");
+    const livenessCtx = livenessCanvas.getContext("2d", { willReadFrequently: true });
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -334,93 +337,106 @@
       showToast("Memperbarui waktu dan lokasi GPS...");
     }
 
+    async function ensureFaceDetectorModels() {
+      if (faceModelsReady) return;
+      if (typeof faceapi === "undefined") {
+        throw new Error("Library face-api.js belum termuat.");
+      }
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+        faceapi.nets.faceLandmark68TinyNet.loadFromUri(FACE_MODEL_URL)
+      ]);
+      faceModelsReady = true;
+    }
+
     function resetBlinkDetection() {
       blinkDone = false;
+      isEyeClosed = false;
       eyeClosedAt = 0;
-      isEyeCurrentlyClosed = false;
-      eyeBaseline = null;
+      isDetectingFrame = false;
       selfieBase64 = "";
       document.getElementById("blink1xBadge").textContent = "Kedip: 0 / 1";
-      document.getElementById("cameraGuideText").textContent = "Arahkan wajah ke kamera lalu berkedip 1 kali";
+      document.getElementById("cameraGuideText").textContent = "Memuat model deteksi wajah...";
       document.getElementById("btnManualSnap").style.display = "none";
     }
 
-    function getEyeBandLuma() {
+    function eyeAspectRatio(pts) {
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      const v1 = dist(pts[1], pts[5]);
+      const v2 = dist(pts[2], pts[4]);
+      const h = dist(pts[0], pts[3]);
+      return h > 0 ? (v1 + v2) / (2 * h) : 0.3;
+    }
+
+    async function stepFaceAndBlinkCheck() {
       const video = document.getElementById("cameraVideo");
-      if (!mediaStream || !video.videoWidth || !video.videoHeight) return null;
+      if (!mediaStream || !video.videoWidth || !video.videoHeight || blinkDone || selfieBase64) return;
+      if (!faceModelsReady || typeof faceapi === "undefined" || isDetectingFrame) return;
 
-      blinkCanvas.width = 120;
-      blinkCanvas.height = 160;
-      blinkCtx.drawImage(video, 0, 0, blinkCanvas.width, blinkCanvas.height);
+      isDetectingFrame = true;
+      try {
+        livenessCanvas.width = 160;
+        livenessCanvas.height = 120;
+        livenessCtx.drawImage(video, 0, 0, livenessCanvas.width, livenessCanvas.height);
 
-      const sx = Math.floor(blinkCanvas.width * 0.25);
-      const sy = Math.floor(blinkCanvas.height * 0.34);
-      const sw = Math.floor(blinkCanvas.width * 0.5);
-      const sh = Math.floor(blinkCanvas.height * 0.14);
+        const detection = await faceapi
+          .detectSingleFace(
+            livenessCanvas,
+            new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.45 })
+          )
+          .withFaceLandmarks(true);
 
-      const pixels = blinkCtx.getImageData(sx, sy, sw, sh).data;
-      let total = 0;
-      let count = 0;
-      for (let i = 0; i < pixels.length; i += 12) {
-        total += 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
-        count++;
-      }
-      return count ? total / count : null;
-    }
-
-    function pollBlinkOnce() {
-      if (blinkDone || selfieBase64) return;
-      const luma = getEyeBandLuma();
-      if (luma === null) return;
-
-      if (eyeBaseline === null) {
-        eyeBaseline = luma;
-        return;
-      }
-
-      const now = Date.now();
-      const dropRatio = (eyeBaseline - luma) / Math.max(1, eyeBaseline);
-
-      if (!isEyeCurrentlyClosed && dropRatio > 0.065) {
-        isEyeCurrentlyClosed = true;
-        eyeClosedAt = now;
-      } else if (isEyeCurrentlyClosed) {
-        const elapsed = now - eyeClosedAt;
-        const recovered = luma >= eyeBaseline * 0.955;
-
-        if (recovered && elapsed >= 90 && elapsed <= 1100) {
-          isEyeCurrentlyClosed = false;
-          blinkDone = true;
-          document.getElementById("blink1xBadge").textContent = "Kedip: 1 / 1";
-          document.getElementById("cameraGuideText").textContent = "Kedipan 1x terdeteksi! Mengambil foto...";
-          stopBlinkDetection();
-          setTimeout(() => captureSelfieAndProceed(), 200);
-        } else if (elapsed > 1100) {
-          isEyeCurrentlyClosed = false;
-          eyeBaseline = luma;
+        if (!detection) {
+          document.getElementById("cameraGuideText").textContent = "Wajah belum terdeteksi — arahkan wajah ke kamera";
+          isEyeClosed = false;
+          return;
         }
-      }
 
-      if (!isEyeCurrentlyClosed) {
-        eyeBaseline = eyeBaseline * 0.88 + luma * 0.12;
+        document.getElementById("cameraGuideText").textContent = "Wajah terdeteksi — silakan berkedip 1 kali";
+
+        const leftEye = detection.landmarks.getLeftEye();
+        const rightEye = detection.landmarks.getRightEye();
+        const avgEar = (eyeAspectRatio(leftEye) + eyeAspectRatio(rightEye)) / 2;
+        const now = Date.now();
+
+        if (!isEyeClosed && avgEar < 0.21) {
+          isEyeClosed = true;
+          eyeClosedAt = now;
+        } else if (isEyeClosed) {
+          const durasi = now - eyeClosedAt;
+          if (avgEar >= 0.23 && durasi >= 80 && durasi <= 1200) {
+            isEyeClosed = false;
+            blinkDone = true;
+            document.getElementById("blink1xBadge").textContent = "Kedip: 1 / 1";
+            document.getElementById("cameraGuideText").textContent = "Kedipan 1x terdeteksi! Mengambil foto...";
+            stopBlinkDetection();
+            setTimeout(() => captureSelfieAndProceed(), 200);
+          } else if (durasi > 1200) {
+            isEyeClosed = false;
+          }
+        }
+      } finally {
+        isDetectingFrame = false;
       }
     }
 
-    function startBlinkDetection() {
+    async function startBlinkDetection() {
       stopBlinkDetection();
-      blinkPollTimer = setInterval(pollBlinkOnce, 100);
-      manualFallbackTimer = setTimeout(() => {
-        if (!blinkDone && !selfieBase64) {
-          document.getElementById("btnManualSnap").style.display = "inline-block";
-        }
-      }, 4500);
+      try {
+        await ensureFaceDetectorModels();
+        document.getElementById("cameraGuideText").textContent = "Arahkan wajah ke kamera lalu berkedip 1 kali";
+        livenessLoopId = setInterval(stepFaceAndBlinkCheck, 110);
+      } catch (err) {
+        document.getElementById("cameraGuideText").textContent =
+          "Gagal memuat models: " + (err.message || "periksa folder /models");
+        document.getElementById("btnManualSnap").style.display = "inline-block";
+      }
     }
 
     function stopBlinkDetection() {
-      clearInterval(blinkPollTimer);
-      clearTimeout(manualFallbackTimer);
-      blinkPollTimer = null;
-      manualFallbackTimer = null;
+      clearInterval(livenessLoopId);
+      livenessLoopId = null;
+      isDetectingFrame = false;
     }
 
     async function startFrontCamera() {
@@ -435,7 +451,7 @@
           audio: false
         });
         video.srcObject = mediaStream;
-        startBlinkDetection();
+        await startBlinkDetection();
       } catch (err) {
         showToast("Kamera depan gagal diakses: " + (err.message || "izin ditolak"));
       }
