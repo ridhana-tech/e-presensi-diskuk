@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rekap Presensi — Presensi PJLP DISKUK</title>
+  <title>Rekap Kehadiran — Presensi PJLP DISKUK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -21,11 +21,7 @@
       --success-text: #15803D;
       --warn-bg: #FFF6E5;
       --warn-text: #B45309;
-      --danger-bg: #FEF2F2;
-      --danger-text: #B91C1C;
-      --info-bg: #EEF2FF;
-      --info-text: #4338CA;
-      --shadow-card: 0 8px 24px rgba(109, 76, 255, 0.07);
+      --shadow-card: 0 8px 24px rgba(109, 76, 255, 0.08);
     }
 
     * {
@@ -53,203 +49,178 @@
       box-shadow: 0 0 40px rgba(30, 27, 46, 0.08);
     }
 
-    /* Top Header */
     .top-header {
       background: linear-gradient(155deg, #6D4CFF 0%, #8366FF 100%);
       color: #FFFFFF;
-      padding: 20px 18px 22px;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
+      padding: 22px 20px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
     }
 
-    .header-title {
-      font-size: 17px;
-      font-weight: 700;
-      text-align: center;
-      letter-spacing: 0.2px;
-    }
-
-    .period-bar {
-      margin-top: 14px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 14px;
-      padding: 9px 12px;
+    .header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 500;
+      gap: 10px;
     }
 
-    /* Main Content */
-    .main-content {
-      padding: 16px 18px 0;
+    .page-title {
+      font-size: 19px;
+      font-weight: 700;
     }
 
-    /* Filter Pills + Icon Filter di sebelah 1 Bulan */
-    .filter-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 16px;
+    .page-sub {
+      font-size: 11.5px;
+      opacity: 0.92;
+      margin-top: 2px;
     }
 
-    .filter-pill {
-      flex: 1;
-      padding: 8px 6px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border-soft);
-      background: #FFFFFF;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 500;
+    .btn-periode {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
     }
 
-    .filter-pill.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
+    .periode-strip {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 13px;
+      padding: 8px 12px;
+      font-size: 12px;
       font-weight: 600;
-    }
-
-    .filter-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1.5px solid var(--border-soft);
-      background: #FFFFFF;
-      color: var(--primary);
       display: flex;
       align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
+      justify-content: space-between;
     }
 
-    .filter-icon-btn:hover,
-    .filter-icon-btn.has-custom {
-      background: var(--primary-soft);
-      border-color: var(--primary);
+    .main-content {
+      padding: 18px 18px 0;
     }
 
-    /* 4 Summary Cards */
+    /* 4 Kartu Berangka Tengah + "hari" */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .stat-card {
       background: #FFFFFF;
       border: 1px solid var(--border-soft);
       border-radius: 18px;
-      padding: 14px 12px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding: 13px 10px;
       text-align: center;
-      gap: 5px;
-    }
-
-    .stat-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 2px;
-    }
-
-    .stat-icon.hadir { background: var(--success-bg); color: var(--success-text); }
-    .stat-icon.absen { background: var(--danger-bg); color: var(--danger-text); }
-    .stat-icon.telat { background: var(--warn-bg); color: var(--warn-text); }
-    .stat-icon.izin  { background: var(--info-bg); color: var(--info-text); }
-
-    .stat-value-wrap {
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 5px;
-      line-height: 1.1;
-    }
-
-    .stat-value {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .stat-unit {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
+      box-shadow: var(--shadow-card);
     }
 
     .stat-label {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--text-muted);
     }
 
-    .stat-note {
+    .stat-number {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+      margin-top: 5px;
+    }
+
+    .stat-unit {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stat-sub {
       font-size: 10.5px;
       font-weight: 500;
-      color: var(--primary);
+      color: var(--warn-text);
+      margin-top: 3px;
     }
 
-    /* Section Presensi Kehadiran */
-    .section-heading {
-      font-size: 14.5px;
+    /* Filter Chips */
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      background: var(--primary-soft);
+      border: 1px solid #E2DAFF;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 11.5px;
       font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 12px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .attendance-list {
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* List Riwayat */
+    .history-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .day-card {
+    .history-card {
       background: #FFFFFF;
       border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 15px 16px;
+      border-radius: 16px;
+      padding: 13px 14px;
       box-shadow: var(--shadow-card);
     }
 
-    .day-top {
+    .history-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
-    .day-date {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.35;
-      max-width: 195px;
-    }
-
-    .day-badge {
-      font-size: 11.5px;
+    .history-date {
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 5px 14px;
-      border-radius: 10px;
-      white-space: nowrap;
+      color: var(--text-main);
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     .badge-h {
@@ -262,74 +233,34 @@
       color: var(--warn-text);
     }
 
-    .badge-izin {
-      background: var(--primary-light);
-      color: var(--primary);
-    }
-
-    .badge-absent {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-    }
-
-    .time-row {
-      display: grid;
-      grid-template-columns: 1fr 1px 1fr;
-      align-items: center;
-      padding: 6px 0 12px;
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .time-divider {
-      height: 24px;
-      background: var(--border-soft);
-    }
-
-    .time-slot {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .time-slot.in svg {
-      color: var(--primary);
-    }
-
-    .time-slot.out svg {
-      color: var(--primary-dark);
-    }
-
-    .time-empty {
-      color: #A6A1B8;
-      font-weight: 500;
-    }
-
-    .note-row {
-      padding-top: 10px;
+    .history-times {
       font-size: 12px;
-      line-height: 1.45;
-      color: var(--text-main);
-    }
-
-    .note-label {
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--primary);
+      margin-bottom: 4px;
     }
 
-    .note-val {
+    .history-ket {
+      font-size: 11.5px;
       color: var(--text-muted);
-      font-weight: 400;
+      line-height: 1.4;
     }
 
-    /* Pop-up Filter Bulan & Tahun */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--primary-soft);
+      border: 1px dashed #D7CEFA;
+      border-radius: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Modal Pilih Tahun & Bulan */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(30, 27, 46, 0.45);
+      background: rgba(30, 27, 46, 0.48);
       display: none;
       align-items: center;
       justify-content: center;
@@ -343,7 +274,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 370px;
       background: #FFFFFF;
       border-radius: 22px;
       padding: 20px 18px;
@@ -351,7 +282,7 @@
       border: 1px solid var(--border-soft);
     }
 
-    .modal-header {
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -361,36 +292,34 @@
     .modal-title {
       font-size: 15px;
       font-weight: 700;
-      color: var(--text-main);
     }
 
     .close-btn {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: none;
       width: 30px;
       height: 30px;
       border-radius: 9px;
-      font-size: 16px;
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 17px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .field-group {
-      margin-bottom: 14px;
+    .form-group {
+      margin-bottom: 12px;
     }
 
-    .field-label {
+    .form-label {
       display: block;
       font-size: 12px;
       font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
-    .field-select {
+    .form-select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border: 1.5px solid var(--border-soft);
       border-radius: 12px;
       font-size: 13px;
@@ -399,38 +328,21 @@
       outline: none;
     }
 
-    .field-select:focus {
+    .form-select:focus {
       border-color: var(--primary);
     }
 
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .btn-outline {
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border-soft);
-      background: #FFFFFF;
-      color: var(--text-muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
     .btn-apply {
-      padding: 11px 12px;
-      border-radius: 12px;
+      width: 100%;
+      padding: 12px;
       border: none;
+      border-radius: 13px;
       background: var(--primary);
       color: #FFFFFF;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 6px 14px rgba(109, 76, 255, 0.25);
+      margin-top: 6px;
     }
 
     /* Bottom Navigation (5 items) */
@@ -524,7 +436,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 50;
+      z-index: 60;
       max-width: 390px;
       text-align: center;
     }
@@ -539,130 +451,94 @@
 
   <div class="app-shell">
     <header class="top-header">
-      <h1 class="header-title">Rekap Presensi</h1>
-      <div class="period-bar">
-        <span id="periodeRangeText">01 - 07 Desember 2026</span>
-        <span id="pegawaiInfoText">Rina Kusuma • Resepsionis</span>
+      <div class="header-row">
+        <div>
+          <h1 class="page-title">Rekap Kehadiran</h1>
+          <div id="rekapPegawaiInfo" class="page-sub">Memuat data pegawai...</div>
+        </div>
+        <button type="button" class="btn-periode" onclick="openPeriodeModal()">Pilih Periode</button>
+      </div>
+
+      <div class="periode-strip">
+        <span>Periode Aktif</span>
+        <span id="rekapPeriodeLabel">01 - --</span>
       </div>
     </header>
 
     <main class="main-content">
-      <div class="filter-row" role="group" aria-label="Filter Periode">
-        <button type="button" class="filter-pill" data-filter="1w_prev" onclick="setFilter('1w_prev', this)">1 Minggu Lalu</button>
-        <button type="button" class="filter-pill" data-filter="1w" onclick="setFilter('1w', this)">1 Minggu</button>
-        <button type="button" class="filter-pill active" data-filter="1m" onclick="setFilter('1m', this)">1 Bulan</button>
-        <button
-          type="button"
-          id="openFilterModalBtn"
-          class="filter-icon-btn"
-          aria-label="Filter Tahun dan Bulan"
-          title="Pilih Tahun & Bulan"
-          onclick="openFilterModal()"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <polygon points="3 5 21 5 14 13 14 19 10 21 10 13 3 5"/>
-          </svg>
-        </button>
-      </div>
-
       <section class="stats-grid" aria-label="Ringkasan Rekap">
         <div class="stat-card">
-          <div class="stat-icon hadir">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-          </div>
-          <div class="stat-value-wrap">
-            <span id="sumHadir" class="stat-value">5</span>
-            <span class="stat-unit">hari</span>
-          </div>
           <div class="stat-label">Hadir</div>
+          <div id="rekapHadir" class="stat-number">0</div>
+          <div class="stat-unit">hari</div>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon absen">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </div>
-          <div class="stat-value-wrap">
-            <span id="sumTidakHadir" class="stat-value">0</span>
-            <span class="stat-unit">hari</span>
-          </div>
           <div class="stat-label">Tidak Hadir</div>
+          <div id="rekapTidakHadir" class="stat-number">0</div>
+          <div class="stat-unit">hari</div>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon telat">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="12" cy="12" r="9"/>
-              <polyline points="12 7 12 12 15 14"/>
-            </svg>
-          </div>
-          <div class="stat-value-wrap">
-            <span id="sumTerlambat" class="stat-value">1</span>
-            <span class="stat-unit">hari</span>
-          </div>
           <div class="stat-label">Terlambat</div>
-          <div id="sumMenitTerlambat" class="stat-note">Akumulasi: 8 menit</div>
+          <div id="rekapTerlambat" class="stat-number">0</div>
+          <div class="stat-unit">hari</div>
+          <div id="rekapMenitTerlambat" class="stat-sub">Total: 0 menit</div>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon izin">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-            </svg>
-          </div>
-          <div class="stat-value-wrap">
-            <span id="sumIzin" class="stat-value">0</span>
-            <span class="stat-unit">hari</span>
-          </div>
           <div class="stat-label">Izin</div>
+          <div id="rekapIzin" class="stat-number">0</div>
+          <div class="stat-unit">hari</div>
         </div>
       </section>
 
-      <h2 class="section-heading">Presensi Kehadiran</h2>
-      <section id="attendanceList" class="attendance-list" aria-label="Daftar Presensi Kehadiran"></section>
+      <div class="filter-chips" role="group" aria-label="Filter Riwayat">
+        <button type="button" class="chip-btn active" data-filter="Semua" onclick="setFilterChip('Semua', this)">Semua</button>
+        <button type="button" class="chip-btn" data-filter="Hadir" onclick="setFilterChip('Hadir', this)">Hadir</button>
+        <button type="button" class="chip-btn" data-filter="Terlambat" onclick="setFilterChip('Terlambat', this)">Terlambat</button>
+        <button type="button" class="chip-btn" data-filter="Dinas Luar" onclick="setFilterChip('Dinas Luar', this)">Dinas Luar</button>
+      </div>
+
+      <h2 class="section-title">Riwayat Presensi Harian</h2>
+      <section id="historyList" class="history-list" aria-label="Daftar Riwayat Presensi">
+        <div class="empty-state">Memuat riwayat presensi...</div>
+      </section>
     </main>
 
-    <!-- POP-UP FILTER TAHUN & BULAN -->
-    <div id="filterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="filterModalTitle">
+    <!-- MODAL PILIH TAHUN & BULAN -->
+    <div id="periodeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="periodeModalTitle">
       <div class="modal-card">
-        <div class="modal-header">
-          <h3 id="filterModalTitle" class="modal-title">Filter Tahun & Bulan</h3>
-          <button type="button" class="close-btn" aria-label="Tutup" onclick="closeFilterModal()">&times;</button>
+        <div class="modal-head">
+          <h2 id="periodeModalTitle" class="modal-title">Pilih Tahun & Bulan</h2>
+          <button type="button" class="close-btn" aria-label="Tutup" onclick="closePeriodeModal()">&times;</button>
         </div>
 
-        <form onsubmit="applyYearMonthFilter(event)">
-          <div class="field-group">
-            <label for="selectTahun" class="field-label">Tahun</label>
-            <select id="selectTahun" class="field-select"></select>
+        <form onsubmit="applyPeriodeSelection(event)">
+          <div class="form-group">
+            <label for="selectTahun" class="form-label">Tahun</label>
+            <select id="selectTahun" class="form-select"></select>
           </div>
 
-          <div class="field-group">
-            <label for="selectBulan" class="field-label">Bulan</label>
-            <select id="selectBulan" class="field-select"></select>
+          <div class="form-group">
+            <label for="selectBulan" class="form-label">Bulan</label>
+            <select id="selectBulan" class="form-select"></select>
           </div>
 
-          <div class="modal-actions">
-            <button type="button" class="btn-outline" onclick="resetToCurrentMonth()">Bulan Ini</button>
-            <button type="submit" class="btn-apply">Terapkan</button>
-          </div>
+          <button type="submit" class="btn-apply">Terapkan Periode</button>
         </form>
       </div>
     </div>
 
     <nav class="bottom-nav" aria-label="Navigasi Utama">
-      <button class="nav-btn" data-nav="beranda" onclick="handleNav('beranda', this)">
+      <button class="nav-btn" data-nav="beranda" onclick="navigateTo('beranda.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
         </svg>
         <span>Beranda</span>
       </button>
 
-      <button class="nav-btn active" data-nav="rekap" onclick="handleNav('rekap', this)">
+      <button class="nav-btn active" data-nav="rekap" onclick="navigateTo('rekap.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="4" width="18" height="17" rx="2"/>
           <line x1="8" y1="2" x2="8" y2="6"/>
@@ -673,7 +549,7 @@
       </button>
 
       <div class="fp-btn-wrap">
-        <button class="fp-btn" aria-label="Presensi Fingerprint" onclick="handleFingerprint()">
+        <button class="fp-btn" aria-label="Presensi Fingerprint" onclick="navigateTo('presensi.html')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
             <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
@@ -685,7 +561,7 @@
         <span class="fp-label">Fingerprint</span>
       </div>
 
-      <button class="nav-btn" data-nav="izin" onclick="handleNav('izin', this)">
+      <button class="nav-btn" data-nav="izin" onclick="navigateTo('izin.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
           <polyline points="14 2 14 8 20 8"/>
@@ -695,7 +571,7 @@
         <span>Izin</span>
       </button>
 
-      <button class="nav-btn" data-nav="akun" onclick="handleNav('akun', this)">
+      <button class="nav-btn" data-nav="akun" onclick="navigateTo('akun.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="8" r="4"/>
           <path d="M4 20a8 8 0 0 1 16 0"/>
@@ -705,275 +581,164 @@
     </nav>
   </div>
 
+  <script src="api.js"></script>
   <script>
-    const namaBulanList = [
+    const BULAN_LIST = [
       "Januari", "Februari", "Maret", "April", "Mei", "Juni",
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
 
-    const nowRealTime = new Date();
-    let selectedYear = nowRealTime.getFullYear();
-    let selectedMonth = nowRealTime.getMonth(); // 0-indexed
-
-    const sampleItemsDesember = [
-      {
-        hariTanggal: "Senin, 7 Desember 2026",
-        badge: "Terlambat",
-        badgeType: "late",
-        jamMasuk: "07:38:10",
-        jamPulang: null,
-        keterangan: "Terlambat 8 menit (tetap terhitung Hadir), belum presensi pulang."
-      },
-      {
-        hariTanggal: "Sabtu, 5 Desember 2026",
-        badge: "H",
-        badgeType: "h",
-        jamMasuk: "07:24:05",
-        jamPulang: "16:02:18",
-        keterangan: "Hadir tepat waktu di lokasi kerja."
-      },
-      {
-        hariTanggal: "Jum'at, 4 Desember 2026",
-        badge: "H",
-        badgeType: "h",
-        jamMasuk: "07:21:40",
-        jamPulang: "16:05:12",
-        keterangan: "Hadir tepat waktu."
-      },
-      {
-        hariTanggal: "Kamis, 3 Desember 2026",
-        badge: "H",
-        badgeType: "h",
-        jamMasuk: "07:25:00",
-        jamPulang: "16:01:30",
-        keterangan: "Hadir tepat waktu."
-      },
-      {
-        hariTanggal: "Rabu, 2 Desember 2026",
-        badge: "H",
-        badgeType: "h",
-        jamMasuk: "07:19:52",
-        jamPulang: "16:03:09",
-        keterangan: "Hadir tepat waktu."
-      }
-    ];
-
-    function initYearMonthSelects() {
-      const yearSelect = document.getElementById("selectTahun");
-      const monthSelect = document.getElementById("selectBulan");
-
-      const currentY = nowRealTime.getFullYear();
-      yearSelect.innerHTML = "";
-      for (let y = currentY - 2; y <= currentY + 1; y++) {
-        const opt = document.createElement("option");
-        opt.value = y;
-        opt.textContent = y;
-        if (y === selectedYear) opt.selected = true;
-        yearSelect.appendChild(opt);
-      }
-
-      monthSelect.innerHTML = "";
-      namaBulanList.forEach((nama, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = nama;
-        if (idx === selectedMonth) opt.selected = true;
-        monthSelect.appendChild(opt);
-      });
-    }
-
-    function getRangeTextForYearMonth(year, monthIndex) {
-      const isCurrentMonth =
-        year === nowRealTime.getFullYear() && monthIndex === nowRealTime.getMonth();
-
-      const akhirHari = isCurrentMonth
-        ? nowRealTime.getDate()
-        : new Date(year, monthIndex + 1, 0).getDate();
-
-      const tglAwal = "01";
-      const tglAkhir = String(akhirHari).padStart(2, "0");
-      return `${tglAwal} - ${tglAkhir} ${namaBulanList[monthIndex]} ${year}`;
-    }
-
-    function getBadgeClass(type) {
-      if (type === "late") return "day-badge badge-late";
-      if (type === "izin") return "day-badge badge-izin";
-      if (type === "absent") return "day-badge badge-absent";
-      return "day-badge badge-h";
-    }
-
-    function buildDataByYearMonth(year, monthIndex) {
-      const rangeText = getRangeTextForYearMonth(year, monthIndex);
-      const isCurrentMonth =
-        year === nowRealTime.getFullYear() && monthIndex === nowRealTime.getMonth();
-
-      if (isCurrentMonth) {
-        return {
-          rangeText,
-          summary: { hadir: 5, tidakHadir: 0, terlambat: 1, menitTerlambat: 8, izin: 0 },
-          items: sampleItemsDesember
-        };
-      }
-
-      const lastDay = new Date(year, monthIndex + 1, 0).getDate();
-      const sampleDate1 = new Date(year, monthIndex, Math.min(20, lastDay));
-      const label1 = sampleDate1.toLocaleDateString("id-ID", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
-
-      return {
-        rangeText,
-        summary: { hadir: 20, tidakHadir: 0, terlambat: 0, menitTerlambat: 0, izin: 0 },
-        items: [
-          {
-            hariTanggal: label1.charAt(0).toUpperCase() + label1.slice(1),
-            badge: "H",
-            badgeType: "h",
-            jamMasuk: "07:22:15",
-            jamPulang: "16:01:40",
-            keterangan: `Rekap kehadiran ${namaBulanList[monthIndex]} ${year}.`
-          }
-        ]
-      };
-    }
-
-    function renderRekap(filterKey = "1m") {
-      let data;
-
-      if (filterKey === "custom") {
-        data = buildDataByYearMonth(selectedYear, selectedMonth);
-        document.getElementById("openFilterModalBtn").classList.add("has-custom");
-      } else {
-        document.getElementById("openFilterModalBtn").classList.remove("has-custom");
-        if (filterKey === "1w") {
-          const endD = String(nowRealTime.getDate()).padStart(2, "0");
-          const startD = String(Math.max(1, nowRealTime.getDate() - 6)).padStart(2, "0");
-          data = {
-            rangeText: `${startD} - ${endD} ${namaBulanList[nowRealTime.getMonth()]} ${nowRealTime.getFullYear()}`,
-            summary: { hadir: 5, tidakHadir: 0, terlambat: 1, menitTerlambat: 8, izin: 0 },
-            items: sampleItemsDesember.slice(0, 2)
-          };
-        } else if (filterKey === "1w_prev") {
-          data = {
-            rangeText: "24 - 30 November 2026",
-            summary: { hadir: 6, tidakHadir: 0, terlambat: 0, menitTerlambat: 0, izin: 0 },
-            items: [
-              {
-                hariTanggal: "Senin, 30 November 2026",
-                badge: "H",
-                badgeType: "h",
-                jamMasuk: "07:20:11",
-                jamPulang: "16:04:22",
-                keterangan: "Hadir tepat waktu."
-              }
-            ]
-          };
-        } else {
-          selectedYear = nowRealTime.getFullYear();
-          selectedMonth = nowRealTime.getMonth();
-          data = buildDataByYearMonth(selectedYear, selectedMonth);
-        }
-      }
-
-      document.getElementById("periodeRangeText").textContent = data.rangeText;
-      document.getElementById("sumHadir").textContent = data.summary.hadir;
-      document.getElementById("sumTidakHadir").textContent = data.summary.tidakHadir;
-      document.getElementById("sumTerlambat").textContent = data.summary.terlambat;
-      document.getElementById("sumMenitTerlambat").textContent = `Akumulasi: ${data.summary.menitTerlambat} menit`;
-      document.getElementById("sumIzin").textContent = data.summary.izin;
-
-      const listEl = document.getElementById("attendanceList");
-      listEl.innerHTML = data.items.map(item => `
-        <article class="day-card">
-          <div class="day-top">
-            <div class="day-date">${item.hariTanggal}</div>
-            <span class="${getBadgeClass(item.badgeType)}">${item.badge}</span>
-          </div>
-
-          <div class="time-row">
-            <div class="time-slot in">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <circle cx="12" cy="12" r="9"/>
-                <polyline points="10 9 13 12 10 15"/>
-              </svg>
-              <span class="${item.jamMasuk ? "" : "time-empty"}">${item.jamMasuk || "--:--:--"}</span>
-            </div>
-
-            <div class="time-divider"></div>
-
-            <div class="time-slot out">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <circle cx="12" cy="12" r="9"/>
-                <polyline points="14 9 11 12 14 15"/>
-              </svg>
-              <span class="${item.jamPulang ? "" : "time-empty"}">${item.jamPulang || "--:--:--"}</span>
-            </div>
-          </div>
-
-          <div class="note-row">
-            <span class="note-label">Keterangan:</span>
-            <span class="note-val">${item.keterangan}</span>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    function setFilter(key, btnEl) {
-      document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      renderRekap(key);
-    }
-
-    function openFilterModal() {
-      initYearMonthSelects();
-      document.getElementById("filterModal").classList.add("show");
-    }
-
-    function closeFilterModal() {
-      document.getElementById("filterModal").classList.remove("show");
-    }
-
-    function applyYearMonthFilter(event) {
-      event.preventDefault();
-      selectedYear = parseInt(document.getElementById("selectTahun").value, 10);
-      selectedMonth = parseInt(document.getElementById("selectBulan").value, 10);
-      document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
-      closeFilterModal();
-      renderRekap("custom");
-      showToast(`Menampilkan rekap ${namaBulanList[selectedMonth]} ${selectedYear}`);
-    }
-
-    function resetToCurrentMonth() {
-      selectedYear = nowRealTime.getFullYear();
-      selectedMonth = nowRealTime.getMonth();
-      const oneMonthBtn = document.querySelector('.filter-pill[data-filter="1m"]');
-      setFilter("1m", oneMonthBtn);
-      closeFilterModal();
-      showToast("Kembali ke bulan berjalan");
-    }
+    const nowDate = new Date();
+    const rekapState = {
+      tahun: nowDate.getFullYear(),
+      bulan: nowDate.getMonth(),
+      filter: "Semua",
+      items: []
+    };
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
     }
 
-    function handleNav(menu, btnEl) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    function navigateTo(targetPage) {
+      window.location.href = targetPage;
+    }
+
+    function initPeriodeSelects() {
+      const selTahun = document.getElementById("selectTahun");
+      const selBulan = document.getElementById("selectBulan");
+      selTahun.innerHTML = "";
+      selBulan.innerHTML = "";
+
+      const curYear = nowDate.getFullYear();
+      for (let y = curYear - 2; y <= curYear + 1; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        if (y === rekapState.tahun) opt.selected = true;
+        selTahun.appendChild(opt);
+      }
+
+      BULAN_LIST.forEach((nama, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = nama;
+        if (idx === rekapState.bulan) opt.selected = true;
+        selBulan.appendChild(opt);
+      });
+    }
+
+    function openPeriodeModal() {
+      initPeriodeSelects();
+      document.getElementById("periodeModal").classList.add("show");
+    }
+
+    function closePeriodeModal() {
+      document.getElementById("periodeModal").classList.remove("show");
+    }
+
+    async function applyPeriodeSelection(event) {
+      event.preventDefault();
+      rekapState.tahun = Number(document.getElementById("selectTahun").value);
+      rekapState.bulan = Number(document.getElementById("selectBulan").value);
+      closePeriodeModal();
+      await loadRekapData(true);
+    }
+
+    function setFilterChip(filterName, btnEl) {
+      rekapState.filter = filterName;
+      document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
       btnEl.classList.add("active");
-      showToast(`Membuka menu: ${menu.toUpperCase()}`);
+      renderHistoryItems();
     }
 
-    function handleFingerprint() {
-      showToast("Membuka mode Presensi Fingerprint (Masuk dibuka 30 mnt sebelum jam shift)");
+    function renderHistoryItems() {
+      const container = document.getElementById("historyList");
+      const filtered = rekapState.items.filter(item => {
+        if (rekapState.filter === "Semua") return true;
+        if (rekapState.filter === "Terlambat") return item.badge_type === "late";
+        if (rekapState.filter === "Dinas Luar") {
+          return String(item.keterangan || "").toLowerCase().includes("dinas luar");
+        }
+        return item.badge_type === "h" || item.badge_type === "late";
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Tidak ada data riwayat untuk filter ini pada periode terpilih.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const badgeClass = item.badge_type === "late" ? "badge-late" : "badge-h";
+        const jamMasuk = item.jam_masuk || "--:--";
+        const jamPulang = item.jam_pulang || "--:--";
+        return `
+          <article class="history-card">
+            <div class="history-top">
+              <span class="history-date">${item.hari_tanggal || item.tanggal_kerja}</span>
+              <span class="status-badge ${badgeClass}">${item.badge || "H"}</span>
+            </div>
+            <div class="history-times">Masuk: ${jamMasuk} &bull; Pulang: ${jamPulang}</div>
+            <div class="history-ket">${item.keterangan || "-"}</div>
+          </article>
+        `;
+      }).join("");
     }
 
-    renderRekap("1m");
+    function renderRekapResponse(data) {
+      const summary = data.summary || {};
+      if (data.periodeRange) {
+        document.getElementById("rekapPeriodeLabel").textContent = data.periodeRange;
+      }
+
+      document.getElementById("rekapHadir").textContent = Number(summary.hadir || 0);
+      document.getElementById("rekapTidakHadir").textContent = Number(summary.tidakHadir || 0);
+      document.getElementById("rekapTerlambat").textContent = Number(summary.terlambat || 0);
+      document.getElementById("rekapMenitTerlambat").textContent =
+        `Total: ${Number(summary.menitTerlambat || 0)} menit`;
+      document.getElementById("rekapIzin").textContent = Number(summary.izin || 0);
+
+      rekapState.items = Array.isArray(data.items) ? data.items : [];
+      renderHistoryItems();
+    }
+
+    async function loadRekapData(showNotice = false) {
+      if (typeof PresensiAPI === "undefined") {
+        showToast("api.js belum termuat.");
+        return;
+      }
+
+      const user = PresensiAPI.getUser();
+      if (!user || !user.id_pegawai) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      document.getElementById("rekapPegawaiInfo").textContent =
+        `${user.nama_lengkap || "Pegawai"} • ${user.kategori_jabatan || "PJLP"}`;
+
+      try {
+        const data = await PresensiAPI.getRekap(
+          user.id_pegawai,
+          rekapState.tahun,
+          rekapState.bulan
+        );
+        renderRekapResponse(data);
+        if (showNotice) {
+          showToast("Rekap periode diperbarui.");
+        }
+      } catch (err) {
+        document.getElementById("historyList").innerHTML =
+          `<div class="empty-state">${err.message || "Gagal memuat data rekap."}</div>`;
+        showToast(err.message || "Gagal memuat data rekap.");
+      }
+    }
+
+    loadRekapData(false);
   </script>
 </body>
 </html>
