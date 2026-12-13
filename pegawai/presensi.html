@@ -87,7 +87,7 @@
                 <circle cx="12" cy="12" r="9"/>
                 <polyline points="12 7 12 12 15 15"/>
               </svg>
-              <span id="jamKerjaHariIniText">--:-- - --:--</span>
+              <span id="jamKerjaAktualText">--:-- - --:--</span>
             </div>
           </div>
 
@@ -103,17 +103,17 @@
 
     <!-- Bottom Nav Pegawai (Tombol Tengah Fingerprint Menonjol) -->
     <nav class="bottom-nav peg-nav" aria-label="Navigasi Pegawai">
-      <button class="nav-btn" onclick="window.location.href='beranda.html'">
+      <button type="button" class="nav-btn" onclick="window.location.href='beranda.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
         <span>Beranda</span>
       </button>
 
-      <button class="nav-btn" onclick="window.location.href='rekap.html'">
+      <button type="button" class="nav-btn" onclick="window.location.href='rekap.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>Rekap</span>
       </button>
 
-      <button class="nav-btn nav-btn-center active" onclick="window.location.href='presensi.html'">
+      <button type="button" class="nav-btn nav-btn-center active" onclick="window.location.href='presensi.html'">
         <span class="fingerprint-fab" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
@@ -128,34 +128,37 @@
         <span class="nav-center-label">Presensi</span>
       </button>
 
-      <button class="nav-btn" onclick="window.location.href='izin.html'">
+      <button type="button" class="nav-btn" onclick="window.location.href='izin.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         <span>Izin</span>
       </button>
 
-      <button class="nav-btn" onclick="window.location.href='akun.html'">
+      <button type="button" class="nav-btn" onclick="window.location.href='akun.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
         <span>Akun</span>
       </button>
     </nav>
   </div>
 
-  <!-- MODAL SELFIE & KIRIM PRESENSI -->
+  <!-- LAYAR KAMERA SELFIE + FACE DETECTION (KEDIP 2X) + KETERANGAN + ULANGI FOTO + KIRIM -->
   <div id="selfieModal" class="selfie-modal-backdrop" role="dialog" aria-modal="true">
     <div class="selfie-modal-sheet">
-      <div class="item-top" style="margin-bottom:12px;">
-        <h2 class="section-title" style="margin-bottom:0;">Verifikasi Selfie Presensi</h2>
+      <div class="item-top" style="margin-bottom:10px;">
+        <h2 class="section-title" style="margin-bottom:0;">Kamera Selfie Presensi</h2>
         <button type="button" class="btn-refresh" style="color:#6D4CFF; background:#F6F3FF; border-color:#ECE9F6;" onclick="closeSelfieModal()">Tutup</button>
+      </div>
+
+      <div class="liveness-bar">
+        <span id="faceStatusText">Arahkan wajah ke kamera &amp; berkedip 2 kali...</span>
+        <span id="blinkCountBadge" class="blink-counter-pill">Kedip: 0 / 2</span>
       </div>
 
       <div class="camera-box">
         <video id="cameraVideo" autoplay playsinline muted></video>
+        <div id="faceGuideOverlay" class="face-guide-box">
+          <div id="faceOvalGuide" class="face-oval-guide"></div>
+        </div>
         <img id="selfiePreview" alt="Hasil foto selfie" style="display:none;" />
-      </div>
-
-      <div class="btn-pair" style="margin-bottom:12px;">
-        <button type="button" class="peg-btn-outline" onclick="startFrontCamera()">Kamera Depan</button>
-        <button type="button" class="peg-btn-primary" onclick="captureSelfie()">Ambil Foto</button>
       </div>
 
       <div class="peg-field">
@@ -167,11 +170,14 @@
       </div>
 
       <div class="peg-field">
-        <label for="keteranganPresensi" class="peg-label">Keterangan</label>
-        <textarea id="keteranganPresensi" class="peg-textarea" rows="2" placeholder="Keterangan tugas / dinas luar (opsional)"></textarea>
+        <label for="keteranganPresensi" class="peg-label">Keterangan (Opsional)</label>
+        <textarea id="keteranganPresensi" class="peg-textarea" rows="2" placeholder="Keterangan (Opsional)"></textarea>
       </div>
 
-      <button type="button" id="btnKirimPresensi" class="peg-btn-primary" onclick="kirimPresensi()">Kirim Presensi</button>
+      <div class="btn-pair" style="margin-bottom:10px;">
+        <button type="button" id="btnUlangiFoto" class="peg-btn-outline" onclick="ulangiFoto()">Ulangi Foto</button>
+        <button type="button" id="btnKirimPresensi" class="peg-btn-primary" onclick="kirimPresensi()" disabled>Kirim</button>
+      </div>
     </div>
   </div>
 
@@ -192,6 +198,16 @@
     let leafletMap = null;
     let userMarker = null;
     let kantorCircle = null;
+
+    // Face & 2x blink liveness state
+    let blinkCount = 0;
+    let eyesClosedFrame = false;
+    let lastBlinkTime = 0;
+    let livenessTimer = null;
+    let nativeFaceDetector = null;
+    let prevEyeBrightness = null;
+    const analysisCanvas = document.createElement("canvas");
+    const analysisCtx = analysisCanvas.getContext("2d", { willReadFrequently: true });
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -315,33 +331,170 @@
       showToast("Memperbarui waktu dan lokasi GPS...");
     }
 
+    function resetLivenessState() {
+      blinkCount = 0;
+      eyesClosedFrame = false;
+      lastBlinkTime = 0;
+      prevEyeBrightness = null;
+      selfieBase64 = "";
+      document.getElementById("blinkCountBadge").textContent = "Kedip: 0 / 2";
+      document.getElementById("faceStatusText").textContent = "Arahkan wajah ke kamera & berkedip 2 kali...";
+      document.getElementById("faceOvalGuide").classList.remove("verified");
+      document.getElementById("btnKirimPresensi").disabled = true;
+    }
+
+    function registerBlinkEvent() {
+      const now = Date.now();
+      if (now - lastBlinkTime < 220) return;
+      lastBlinkTime = now;
+
+      if (blinkCount < 2) {
+        blinkCount += 1;
+        document.getElementById("blinkCountBadge").textContent = `Kedip: ${blinkCount} / 2`;
+      }
+
+      if (blinkCount >= 2) {
+        document.getElementById("faceStatusText").textContent = "Wajah & kedipan 2x terverifikasi. Mengambil foto...";
+        document.getElementById("faceOvalGuide").classList.add("verified");
+        setTimeout(() => {
+          if (!selfieBase64 && mediaStream) {
+            captureSelfieAutomatic();
+          }
+        }, 250);
+      } else {
+        document.getElementById("faceStatusText").textContent = "Bagus! Berkedip 1 kali lagi...";
+      }
+    }
+
+    function computeRegionBrightness(x, y, w, h) {
+      if (w <= 2 || h <= 2) return 0;
+      const sx = Math.max(0, Math.floor(x));
+      const sy = Math.max(0, Math.floor(y));
+      const sw = Math.min(analysisCanvas.width - sx, Math.floor(w));
+      const sh = Math.min(analysisCanvas.height - sy, Math.floor(h));
+      if (sw <= 0 || sh <= 0) return 0;
+
+      const img = analysisCtx.getImageData(sx, sy, sw, sh).data;
+      let sum = 0;
+      let count = 0;
+      for (let i = 0; i < img.length; i += 16) {
+        sum += 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+        count++;
+      }
+      return count ? sum / count : 0;
+    }
+
+    async function evaluateFaceAndBlink() {
+      const video = document.getElementById("cameraVideo");
+      if (!mediaStream || !video.videoWidth || selfieBase64) return;
+
+      analysisCanvas.width = 160;
+      analysisCanvas.height = 120;
+      analysisCtx.drawImage(video, 0, 0, analysisCanvas.width, analysisCanvas.height);
+
+      let hasFace = false;
+      let eyeBox = {
+        x: analysisCanvas.width * 0.3,
+        y: analysisCanvas.height * 0.34,
+        w: analysisCanvas.width * 0.4,
+        h: analysisCanvas.height * 0.14
+      };
+
+      if (nativeFaceDetector) {
+        try {
+          const faces = await nativeFaceDetector.detect(analysisCanvas);
+          if (faces && faces.length > 0) {
+            hasFace = true;
+            const box = faces[0].boundingBox;
+            eyeBox = {
+              x: box.x + box.width * 0.18,
+              y: box.y + box.height * 0.28,
+              w: box.width * 0.64,
+              h: box.height * 0.16
+            };
+          }
+        } catch (_) {
+          hasFace = true;
+        }
+      } else {
+        // Fallback deteksi wajah pada area tengah frame
+        const centerBright = computeRegionBrightness(
+          analysisCanvas.width * 0.28,
+          analysisCanvas.height * 0.2,
+          analysisCanvas.width * 0.44,
+          analysisCanvas.height * 0.6
+        );
+        hasFace = centerBright > 35;
+      }
+
+      if (!hasFace) {
+        document.getElementById("faceStatusText").textContent = "Wajah belum terlihat di frame kamera.";
+        prevEyeBrightness = null;
+        return;
+      }
+
+      const currentEyeBright = computeRegionBrightness(eyeBox.x, eyeBox.y, eyeBox.w, eyeBox.h);
+      if (prevEyeBrightness !== null) {
+        const dropRatio = (prevEyeBrightness - currentEyeBright) / Math.max(1, prevEyeBrightness);
+        const recoveryRatio = (currentEyeBright - prevEyeBrightness) / Math.max(1, currentEyeBright);
+
+        if (!eyesClosedFrame && dropRatio > 0.11) {
+          eyesClosedFrame = true;
+        } else if (eyesClosedFrame && recoveryRatio > 0.09) {
+          eyesClosedFrame = false;
+          registerBlinkEvent();
+        }
+      }
+      prevEyeBrightness = currentEyeBright;
+    }
+
+    function startBlinkLoop() {
+      clearInterval(livenessTimer);
+      if ("FaceDetector" in window) {
+        try {
+          nativeFaceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+        } catch (_) {
+          nativeFaceDetector = null;
+        }
+      }
+      livenessTimer = setInterval(evaluateFaceAndBlink, 140);
+    }
+
+    function stopBlinkLoop() {
+      clearInterval(livenessTimer);
+      livenessTimer = null;
+    }
+
     async function startFrontCamera() {
       try {
+        stopBlinkLoop();
         if (mediaStream) {
           mediaStream.getTracks().forEach(t => t.stop());
         }
         const video = document.getElementById("cameraVideo");
         const img = document.getElementById("selfiePreview");
+        const guide = document.getElementById("faceGuideOverlay");
+
         img.style.display = "none";
         video.style.display = "block";
+        guide.style.display = "flex";
 
         mediaStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user" },
           audio: false
         });
         video.srcObject = mediaStream;
+        startBlinkLoop();
       } catch (err) {
         showToast("Kamera depan gagal diakses: " + (err.message || "izin ditolak"));
       }
     }
 
-    function captureSelfie() {
+    function captureSelfieAutomatic() {
       const video = document.getElementById("cameraVideo");
       const img = document.getElementById("selfiePreview");
-      if (!mediaStream || !video.videoWidth) {
-        showToast("Aktifkan kamera depan terlebih dahulu.");
-        return;
-      }
+      const guide = document.getElementById("faceGuideOverlay");
+      if (!mediaStream || !video.videoWidth) return;
 
       const canvas = document.createElement("canvas");
       canvas.width = video.videoWidth;
@@ -353,18 +506,29 @@
       img.src = selfieBase64;
       img.style.display = "block";
       video.style.display = "none";
+      guide.style.display = "none";
 
+      stopBlinkLoop();
       mediaStream.getTracks().forEach(t => t.stop());
       mediaStream = null;
-      showToast("Selfie berhasil diambil.");
+
+      document.getElementById("faceStatusText").textContent = "Foto selfie siap. Klik Kirim atau Ulangi Foto.";
+      document.getElementById("btnKirimPresensi").disabled = false;
+    }
+
+    function ulangiFoto() {
+      resetLivenessState();
+      startFrontCamera();
     }
 
     function openSelfieModal() {
+      resetLivenessState();
       document.getElementById("selfieModal").classList.add("show");
       startFrontCamera();
     }
 
     function closeSelfieModal() {
+      stopBlinkLoop();
       document.getElementById("selfieModal").classList.remove("show");
       if (mediaStream) {
         mediaStream.getTracks().forEach(t => t.stop());
@@ -374,12 +538,12 @@
 
     async function kirimPresensi() {
       if (!currentUser || !currentUser.id_pegawai) return;
-      if (!currentCoords) {
-        showToast("Koordinat GPS belum tersedia.");
+      if (blinkCount < 2 || !selfieBase64) {
+        showToast("Selesaikan face detection & berkedip 2 kali terlebih dahulu.");
         return;
       }
-      if (!selfieBase64) {
-        showToast("Ambil foto selfie terlebih dahulu.");
+      if (!currentCoords) {
+        showToast("Koordinat GPS belum tersedia.");
         return;
       }
 
@@ -406,7 +570,19 @@
       } catch (err) {
         showToast(err.message || "Gagal mengirim presensi.");
         btn.disabled = false;
-        btn.textContent = "Kirim Presensi";
+        btn.textContent = "Kirim";
+      }
+    }
+
+    async function loadTodayJamKerja(idPegawai) {
+      try {
+        const data = await PresensiAPI.getBeranda(idPegawai);
+        const today = (data && data.today) || {};
+        const jamMasukAktual = today.jam_masuk || "--:--";
+        const jamPulangAktual = today.jam_pulang || "--:--";
+        document.getElementById("jamKerjaAktualText").textContent = `${jamMasukAktual} - ${jamPulangAktual}`;
+      } catch (_) {
+        document.getElementById("jamKerjaAktualText").textContent = "--:-- - --:--";
       }
     }
 
@@ -423,11 +599,11 @@
       document.getElementById("lokasiNamaText").textContent =
         jdw.nama_lokasi || user.alamat_lokasi || "DISKUKTRANS ESDM";
 
-      const jamMasuk = jdw.jam_masuk || "07:30";
-      const jamPulang = jdw.jam_pulang || "15:30";
-      document.getElementById("jadwalRegulerText").textContent = `${jamMasuk} - ${jamPulang} WIB`;
+      const jamMasukJdw = jdw.jam_masuk || "07:30";
+      const jamPulangJdw = jdw.jam_pulang || "15:30";
+      document.getElementById("jadwalRegulerText").textContent = `${jamMasukJdw} - ${jamPulangJdw} WIB`;
       document.getElementById("shiftKodeLabel").textContent = `(${user.kode_shift_lokasi || "-"})`;
-      document.getElementById("jamKerjaHariIniText").textContent = `${jamMasuk} - ${jamPulang}`;
+      document.getElementById("jamKerjaAktualText").textContent = "--:-- - --:--";
       document.getElementById("jamApelText").textContent = jdw.jam_apel || "--:--";
 
       const fallbackLat = Number(jdw.latitude || -7.5983524);
@@ -437,6 +613,7 @@
       updateClockDisplay();
       setInterval(updateClockDisplay, 15000);
       requestGps();
+      loadTodayJamKerja(user.id_pegawai);
     })();
   </script>
 </body>
