@@ -147,7 +147,6 @@
     <div class="camera-hud-top">
       <div class="camera-hud-row">
         <button type="button" class="camera-close-btn" onclick="closeAllSelfieStages()">Batal</button>
-        <span id="blink1xBadge" class="blink-1x-badge">Kedip: 0 / 1</span>
       </div>
       <div id="cameraGuideText" class="camera-status-caption">Memuat model deteksi wajah...</div>
     </div>
@@ -164,22 +163,13 @@
     <div class="confirm-photo-box">
       <img id="selfiePreview" alt="Hasil foto selfie presensi" />
     </div>
-
-    <div class="peg-field">
-      <label for="tipeAbsen" class="peg-label">Tipe Presensi</label>
-      <select id="tipeAbsen" class="peg-select">
-        <option value="Masuk">Absen Masuk</option>
-        <option value="Pulang">Absen Pulang</option>
-      </select>
-    </div>
-
     <div class="peg-field">
       <label for="keteranganPresensi" class="peg-label">Keterangan (Opsional)</label>
       <textarea id="keteranganPresensi" class="peg-textarea" rows="2" placeholder="Keterangan (Opsional)"></textarea>
     </div>
 
     <div class="confirm-actions-stack">
-      <button type="button" id="btnUlangiFoto" class="peg-btn-outline" onclick="ulangiFoto()">Ulangi Foto</button>
+      <button type="button" id="btnUlangiFoto" class="peg-btn-outline" onclick="ulangiFoto()">Ulangi Foto</button><br>
       <button type="button" id="btnKirimPresensi" class="peg-btn-primary" onclick="kirimPresensi()">Kirim Presensi</button>
     </div>
   </div>
@@ -525,7 +515,6 @@
         const res = await PresensiAPI.submitPresensi({
           id_pegawai: currentUser.id_pegawai,
           nama_pegawai: currentUser.nama_lengkap,
-          tipe_absen: document.getElementById("tipeAbsen").value,
           latitude: currentCoords.latitude,
           longitude: currentCoords.longitude,
           jarak_meter: currentJarakMeter || 0,
@@ -551,9 +540,6 @@
         const jamMasukAktual = today.jam_masuk || "--:--";
         const jamPulangAktual = today.jam_pulang || "--:--";
         document.getElementById("jamKerjaAktualText").textContent = `${jamMasukAktual} - ${jamPulangAktual}`;
-        if (today.jam_masuk && !today.jam_pulang) {
-          document.getElementById("tipeAbsen").value = "Pulang";
-        }
       } catch (_) {
         document.getElementById("jamKerjaAktualText").textContent = "--:-- - --:--";
       }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akun Pegawai — Presensi PJLP DISKUK</title>
+  <title>Akun — Presensi PJLP DISKUK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,47 +15,64 @@
 
   <div class="app-shell">
     <header class="peg-header">
-      <div class="peg-tag">Profil &amp; Pengaturan Akun</div>
-      <h1 id="akNama" class="peg-name">Memuat...</h1>
-      <div id="akJabatan" class="peg-sub">-</div>
+      <div class="peg-tag">Akun Pegawai • DISKUKTRANS ESDM</div>
+      <div id="akunNama" class="peg-name">Memuat...</div>
+      <div id="akunId" class="peg-sub">-</div>
     </header>
 
-    <main class="main-content">
-      <section class="peg-card">
-        <div class="peg-info-row"><span class="peg-info-k">ID Pegawai</span><span id="akId" class="peg-info-v">-</span></div>
-        <div class="peg-info-row"><span class="peg-info-k">Nomor HP</span><span id="akHp" class="peg-info-v">-</span></div>
-        <div class="peg-info-row"><span class="peg-info-k">Atasan Langsung</span><span id="akAtasan" class="peg-info-v">-</span></div>
-        <div class="peg-info-row"><span class="peg-info-k">Lokasi Penugasan</span><span id="akLokasi" class="peg-info-v">-</span></div>
+    <main class="page-content">
+      <!-- Informasi Akun: Hanya Nomor HP, Jabatan, Atasan Langsung -->
+      <section class="peg-card" aria-label="Informasi Akun Pegawai">
+        <div class="peg-info-row">
+          <span class="peg-info-k">Nomor HP</span>
+          <span id="akunHp" class="peg-info-v">-</span>
+        </div>
+        <div class="peg-info-row">
+          <span class="peg-info-k">Jabatan</span>
+          <span id="akunJabatan" class="peg-info-v">-</span>
+        </div>
+        <div class="peg-info-row">
+          <span class="peg-info-k">Atasan Langsung</span>
+          <span id="akunAtasan" class="peg-info-v">-</span>
+        </div>
       </section>
 
-      <form id="formGantiPass" class="peg-card" onsubmit="handleChangePass(event)">
-        <div class="section-title">Ganti Password</div>
-        <div class="peg-field">
-          <label for="passLama" class="peg-label">Password Lama</label>
-          <input type="password" id="passLama" class="peg-input" required />
-        </div>
-        <div class="peg-field">
-          <label for="passBaru" class="peg-label">Password Baru</label>
-          <input type="password" id="passBaru" class="peg-input" required />
-        </div>
-        <button type="submit" id="btnGantiPass" class="peg-btn-primary">Simpan Password Baru</button>
-      </form>
+      <!-- Ganti Kata Sandi -->
+      <section class="peg-card" aria-label="Ganti Kata Sandi">
+        <div class="section-title" style="margin-bottom:10px;">Ganti Kata Sandi</div>
+        <form id="formGantiPassword" onsubmit="handleChangePass(event)">
+          <div class="peg-field">
+            <label for="oldPass" class="peg-label">Kata Sandi Saat Ini</label>
+            <input type="password" id="oldPass" class="peg-input" required placeholder="Masukkan kata sandi lama" />
+          </div>
+          <div class="peg-field">
+            <label for="newPass" class="peg-label">Kata Sandi Baru</label>
+            <input type="password" id="newPass" class="peg-input" required minlength="6" placeholder="Minimal 6 karakter" />
+          </div>
+          <div class="peg-field">
+            <label for="confirmPass" class="peg-label">Konfirmasi Kata Sandi Baru</label>
+            <input type="password" id="confirmPass" class="peg-input" required minlength="6" placeholder="Ulangi kata sandi baru" />
+          </div>
+          <button type="submit" id="btnSavePass" class="peg-btn-primary">Ganti Kata Sandi</button>
+        </form>
+      </section>
 
-      <button type="button" class="peg-btn-logout" onclick="logoutPegawai()">Keluar</button>
+      <!-- Tombol Keluar -->
+      <button type="button" class="peg-btn-logout" onclick="handleLogout()">Keluar</button>
     </main>
 
     <nav class="bottom-nav peg-nav" aria-label="Navigasi Pegawai">
-      <button type="button" class="nav-btn" data-nav="beranda.html" onclick="window.location.href='beranda.html'">
+      <button type="button" class="nav-btn" onclick="window.location.href='beranda.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
         <span>Beranda</span>
       </button>
 
-      <button type="button" class="nav-btn" data-nav="rekap.html" onclick="window.location.href='rekap.html'">
+      <button type="button" class="nav-btn" onclick="window.location.href='rekap.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>Rekap</span>
       </button>
 
-      <button type="button" class="nav-btn nav-btn-center" data-nav="presensi.html" onclick="window.location.href='presensi.html'">
+      <button type="button" class="nav-btn nav-btn-center" onclick="window.location.href='presensi.html'">
         <span class="fingerprint-fab" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
@@ -70,12 +87,12 @@
         <span class="nav-center-label">Presensi</span>
       </button>
 
-      <button type="button" class="nav-btn" data-nav="izin.html" onclick="window.location.href='izin.html'">
+      <button type="button" class="nav-btn" onclick="window.location.href='izin.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         <span>Izin</span>
       </button>
 
-      <button type="button" class="nav-btn active" data-nav="akun.html" onclick="window.location.href='akun.html'">
+      <button type="button" class="nav-btn active" onclick="window.location.href='akun.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
         <span>Akun</span>
       </button>
@@ -84,7 +101,7 @@
 
   <script src="../api.js"></script>
   <script>
-    let currentPeg = null;
+    let currentUser = null;
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -94,52 +111,63 @@
       window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
     }
 
-    async function handleChangePass(event) {
-      event.preventDefault();
-      if (!currentPeg) return;
+    async function handleChangePass(e) {
+      e.preventDefault();
+      if (!currentUser || !currentUser.id_pegawai) return;
 
-      const btn = document.getElementById("btnGantiPass");
+      const oldPass = document.getElementById("oldPass").value;
+      const newPass = document.getElementById("newPass").value;
+      const confirmPass = document.getElementById("confirmPass").value;
+
+      if (newPass !== confirmPass) {
+        showToast("Konfirmasi kata sandi baru tidak cocok.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSavePass");
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
 
       try {
-        const res = await PresensiAPI.changePassword(
-          currentPeg.id_pegawai,
-          document.getElementById("passLama").value,
-          document.getElementById("passBaru").value
-        );
-        showToast(res.message || "Password berhasil diubah.");
-        document.getElementById("formGantiPass").reset();
+        const res = await PresensiAPI.changePassword({
+          id_pegawai: currentUser.id_pegawai,
+          old_password: oldPass,
+          new_password: newPass
+        });
+        showToast(res.message || "Kata sandi berhasil diperbarui.");
+        document.getElementById("formGantiPassword").reset();
       } catch (err) {
-        showToast(err.message || "Gagal mengganti password.");
+        showToast(err.message || "Gagal mengganti kata sandi.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Simpan Password Baru";
+        btn.textContent = "Ganti Kata Sandi";
       }
     }
 
-    function logoutPegawai() {
-      if (typeof PresensiAPI !== "undefined") {
+    function handleLogout() {
+      if (typeof PresensiAPI !== "undefined" && typeof PresensiAPI.logout === "function") {
         PresensiAPI.logout();
+      } else {
+        localStorage.removeItem("presensi_user");
+        sessionStorage.removeItem("presensi_user");
       }
       window.location.href = "../login.html";
     }
 
-    (function initPegAkun() {
+    (function initAkunView() {
       if (typeof PresensiAPI === "undefined") return;
       const user = PresensiAPI.getUser();
       if (!user || !user.id_pegawai) {
         window.location.href = "../login.html";
         return;
       }
-      currentPeg = user;
-      document.getElementById("akNama").textContent = user.nama_lengkap || "-";
-      document.getElementById("akJabatan").textContent = user.kategori_jabatan || "PJLP";
-      document.getElementById("akId").textContent = user.id_pegawai;
-      document.getElementById("akHp").textContent = user.no_hp || "-";
-      document.getElementById("akAtasan").textContent = user.nama_atasan || "-";
-      document.getElementById("akLokasi").textContent =
-        (user.jadwal && user.jadwal.alamat_jalan) || user.alamat_lokasi || "-";
+      currentUser = user;
+
+      document.getElementById("akunNama").textContent = user.nama_lengkap || "Pegawai";
+      document.getElementById("akunId").textContent = `ID: ${user.id_pegawai}`;
+      document.getElementById("akunHp").textContent = user.no_hp || "-";
+      document.getElementById("akunJabatan").textContent = user.kategori_jabatan || "-";
+      document.getElementById("akunAtasan").textContent = user.nama_atasan || "-";
     })();
   </script>
 </body>
