@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="../css/theme.css" />
   <link rel="stylesheet" href="../css/pegawai.css" />
 </head>
@@ -14,69 +15,124 @@
   <div id="toast" class="toast"></div>
 
   <div class="app-shell">
-    <header class="peg-header">
-      <div class="peg-tag">Geofence &amp; Selfie Kamera Depan</div>
-      <h1 class="peg-name">Presensi Kehadiran</h1>
-      <div id="lokasiKantorInfo" class="peg-sub">Memuat titik lokasi kantor...</div>
-    </header>
+    <!-- Peta & Floating Jam -->
+    <div class="presensi-map-stage">
+      <div id="presensiMap"></div>
 
-    <main class="main-content">
-      <section class="peg-card">
-        <div class="peg-info-row">
-          <span class="peg-info-k">Koordinat Anda</span>
-          <span id="gpsCoordsText" class="peg-info-v">Mendeteksi GPS...</span>
+      <div class="map-overlay-top">
+        <button type="button" class="map-circle-btn" aria-label="Kembali ke Beranda" onclick="window.location.href='beranda.html'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+
+        <div class="clock-floating-card">
+          <div id="liveTanggalText" class="clock-date-label">Memuat tanggal...</div>
+          <div id="liveJamText" class="clock-time-large">--:--</div>
         </div>
-        <div class="peg-info-row">
-          <span class="peg-info-k">Jarak / Mode Otomatis</span>
-          <span id="gpsModeText" class="peg-info-v">Menghitung...</span>
+
+        <button type="button" class="map-circle-btn" aria-label="Segarkan Lokasi GPS" onclick="refreshLocationAndClock()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Detail Lokasi, Jadwal, Jam Kerja & Jam Apel -->
+    <main class="presensi-body-sheet">
+      <section class="info-panel-soft" aria-label="Informasi Lokasi dan Jadwal">
+        <div class="info-block">
+          <div class="info-block-title">Lokasi Anda</div>
+          <div class="info-line">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6D4CFF" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span id="lokasiNamaText">DISKUKTRANS ESDM</span>
+          </div>
+          <div class="info-line info-line-muted" style="margin-top:6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6E6A80" stroke-width="2">
+              <circle cx="12" cy="12" r="7"/>
+              <line x1="12" y1="2" x2="12" y2="5"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+              <line x1="2" y1="12" x2="5" y2="12"/>
+              <line x1="19" y1="12" x2="22" y2="12"/>
+            </svg>
+            <span id="koordinatText">Mendeteksi koordinat...</span>
+            <span id="modeRadiusBadge" class="pill pill-wait" style="margin-left:auto;">-</span>
+          </div>
+        </div>
+
+        <div class="info-block">
+          <div class="info-block-title">Jadwal Reguler</div>
+          <div class="info-line">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6D4CFF" stroke-width="2">
+              <rect x="3" y="4" width="18" height="17" rx="2"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="jadwalRegulerText">07:30 - 15:30 WIB</span>
+          </div>
+        </div>
+
+        <div class="info-block work-apel-row">
+          <div>
+            <div class="info-block-title">Jam Kerja <span id="shiftKodeLabel">(-)</span></div>
+            <div class="info-line">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6D4CFF" stroke-width="2">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15 15"/>
+              </svg>
+              <span id="jamKerjaHariIniText">--:-- - --:--</span>
+            </div>
+          </div>
+
+          <div style="text-align:right;">
+            <div class="info-block-title">Jam Apel</div>
+            <div id="jamApelText" class="info-line" style="justify-content:flex-end;">--:--</div>
+          </div>
         </div>
       </section>
 
-      <section class="peg-card">
-        <div class="section-title">Foto Selfie Kamera Depan</div>
-        <div class="camera-box">
-          <video id="cameraVideo" autoplay playsinline muted></video>
-          <img id="selfiePreview" alt="Hasil foto selfie" style="display:none;" />
-        </div>
-        <div class="btn-pair" style="margin-bottom:12px;">
-          <button type="button" id="btnBukaKamera" class="peg-btn-outline" onclick="startFrontCamera()">Buka Kamera</button>
-          <button type="button" id="btnAmbilFoto" class="peg-btn-primary" onclick="captureSelfie()">Ambil Foto</button>
-        </div>
-
-        <div class="peg-field">
-          <label for="tipeAbsen" class="peg-label">Tipe Presensi</label>
-          <select id="tipeAbsen" class="peg-select">
-            <option value="Masuk">Absen Masuk</option>
-            <option value="Pulang">Absen Pulang</option>
-          </select>
-        </div>
-
-        <div class="peg-field">
-          <label for="keteranganPresensi" class="peg-label">Keterangan (wajib/disarankan bila Dinas Luar)</label>
-          <textarea id="keteranganPresensi" class="peg-textarea" rows="2" placeholder="Contoh: Survey lapangan / koordinasi luar kantor"></textarea>
-        </div>
-
-        <button type="button" id="btnKirimPresensi" class="peg-btn-primary" onclick="kirimPresensi()">Kirim Presensi</button>
-      </section>
+      <button type="button" class="btn-lanjutkan-full" onclick="openSelfieModal()">LANJUTKAN</button>
     </main>
 
+    <!-- Bottom Nav Pegawai (Tombol Tengah Fingerprint Menonjol) -->
     <nav class="bottom-nav peg-nav" aria-label="Navigasi Pegawai">
       <button class="nav-btn" onclick="window.location.href='beranda.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
         <span>Beranda</span>
       </button>
+
       <button class="nav-btn" onclick="window.location.href='rekap.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>Rekap</span>
       </button>
-      <button class="nav-btn active" onclick="window.location.href='presensi.html'">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-        <span>Presensi</span>
+
+      <button class="nav-btn nav-btn-center active" onclick="window.location.href='presensi.html'">
+        <span class="fingerprint-fab" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+            <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+            <path d="M2 12a10 10 0 0 1 18-6"/>
+            <path d="M2 16h.01"/>
+            <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+            <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>
+          </svg>
+        </span>
+        <span class="nav-center-label">Presensi</span>
       </button>
+
       <button class="nav-btn" onclick="window.location.href='izin.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         <span>Izin</span>
       </button>
+
       <button class="nav-btn" onclick="window.location.href='akun.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
         <span>Akun</span>
@@ -84,13 +140,58 @@
     </nav>
   </div>
 
+  <!-- MODAL SELFIE & KIRIM PRESENSI -->
+  <div id="selfieModal" class="selfie-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="selfie-modal-sheet">
+      <div class="item-top" style="margin-bottom:12px;">
+        <h2 class="section-title" style="margin-bottom:0;">Verifikasi Selfie Presensi</h2>
+        <button type="button" class="btn-refresh" style="color:#6D4CFF; background:#F6F3FF; border-color:#ECE9F6;" onclick="closeSelfieModal()">Tutup</button>
+      </div>
+
+      <div class="camera-box">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <img id="selfiePreview" alt="Hasil foto selfie" style="display:none;" />
+      </div>
+
+      <div class="btn-pair" style="margin-bottom:12px;">
+        <button type="button" class="peg-btn-outline" onclick="startFrontCamera()">Kamera Depan</button>
+        <button type="button" class="peg-btn-primary" onclick="captureSelfie()">Ambil Foto</button>
+      </div>
+
+      <div class="peg-field">
+        <label for="tipeAbsen" class="peg-label">Tipe Presensi</label>
+        <select id="tipeAbsen" class="peg-select">
+          <option value="Masuk">Absen Masuk</option>
+          <option value="Pulang">Absen Pulang</option>
+        </select>
+      </div>
+
+      <div class="peg-field">
+        <label for="keteranganPresensi" class="peg-label">Keterangan</label>
+        <textarea id="keteranganPresensi" class="peg-textarea" rows="2" placeholder="Keterangan tugas / dinas luar (opsional)"></textarea>
+      </div>
+
+      <button type="button" id="btnKirimPresensi" class="peg-btn-primary" onclick="kirimPresensi()">Kirim Presensi</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../api.js"></script>
   <script>
+    const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const BULAN_ID = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
     let currentUser = null;
     let currentCoords = null;
     let currentJarakMeter = null;
     let selfieBase64 = "";
     let mediaStream = null;
+    let leafletMap = null;
+    let userMarker = null;
+    let kantorCircle = null;
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -98,6 +199,19 @@
       toast.classList.add("show");
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function updateClockDisplay() {
+      const now = new Date();
+      const hari = HARI_ID[now.getDay()];
+      const tgl = now.getDate();
+      const bln = BULAN_ID[now.getMonth()];
+      const thn = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+
+      document.getElementById("liveTanggalText").textContent = `${hari}, ${tgl} ${bln} ${thn}`;
+      document.getElementById("liveJamText").textContent = `${hh}:${mm}`;
     }
 
     function hitungJarakMeter(lat1, lon1, lat2, lon2) {
@@ -111,41 +225,94 @@
       return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    function updateGpsStatus() {
-      if (!currentCoords) return;
-      document.getElementById("gpsCoordsText").textContent =
-        currentCoords.latitude.toFixed(6) + ", " + currentCoords.longitude.toFixed(6);
+    function initOrUpdateMap(lat, lng) {
+      if (typeof L === "undefined") return;
+      if (!leafletMap) {
+        leafletMap = L.map("presensiMap", { zoomControl: false, attributionControl: false }).setView([lat, lng], 16);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
+      } else {
+        leafletMap.setView([lat, lng], 16);
+      }
+
+      if (!userMarker) {
+        userMarker = L.circleMarker([lat, lng], {
+          radius: 9,
+          color: "#FFFFFF",
+          weight: 3,
+          fillColor: "#6D4CFF",
+          fillOpacity: 1
+        }).addTo(leafletMap);
+      } else {
+        userMarker.setLatLng([lat, lng]);
+      }
 
       const jdw = (currentUser && currentUser.jadwal) || {};
-      const targetLat = Number(jdw.latitude || 0);
-      const targetLng = Number(jdw.longitude || 0);
+      const kantorLat = Number(jdw.latitude || 0);
+      const kantorLng = Number(jdw.longitude || 0);
       const radius = Number(jdw.radius_meter || 100);
 
-      if (targetLat && targetLng) {
-        currentJarakMeter = hitungJarakMeter(currentCoords.latitude, currentCoords.longitude, targetLat, targetLng);
-        const mode = currentJarakMeter > radius ? "Dinas Luar" : "Reguler";
-        document.getElementById("gpsModeText").textContent = currentJarakMeter + " m • " + mode;
+      if (kantorLat && kantorLng) {
+        if (!kantorCircle) {
+          kantorCircle = L.circle([kantorLat, kantorLng], {
+            radius: radius,
+            color: "#6D4CFF",
+            fillColor: "#6D4CFF",
+            fillOpacity: 0.12,
+            weight: 1.5
+          }).addTo(leafletMap);
+        } else {
+          kantorCircle.setLatLng([kantorLat, kantorLng]).setRadius(radius);
+        }
+      }
+    }
+
+    function updateLocationInfo() {
+      if (!currentCoords) return;
+      const lat = currentCoords.latitude;
+      const lng = currentCoords.longitude;
+      document.getElementById("koordinatText").textContent = `${lat.toFixed(7)}, ${lng.toFixed(7)}`;
+
+      const jdw = (currentUser && currentUser.jadwal) || {};
+      const kantorLat = Number(jdw.latitude || 0);
+      const kantorLng = Number(jdw.longitude || 0);
+      const radius = Number(jdw.radius_meter || 100);
+      const badge = document.getElementById("modeRadiusBadge");
+
+      if (kantorLat && kantorLng) {
+        currentJarakMeter = hitungJarakMeter(lat, lng, kantorLat, kantorLng);
+        const isDinasLuar = currentJarakMeter > radius;
+        badge.textContent = isDinasLuar ? `Dinas Luar (${currentJarakMeter}m)` : `Reguler (${currentJarakMeter}m)`;
+        badge.className = isDinasLuar ? "pill pill-wait" : "pill pill-ok";
       } else {
         currentJarakMeter = 0;
-        document.getElementById("gpsModeText").textContent = "Reguler";
+        badge.textContent = "Reguler";
+        badge.className = "pill pill-ok";
       }
+
+      initOrUpdateMap(lat, lng);
     }
 
     function requestGps() {
       if (!navigator.geolocation) {
-        document.getElementById("gpsCoordsText").textContent = "GPS tidak didukung";
+        document.getElementById("koordinatText").textContent = "GPS tidak didukung perangkat";
         return;
       }
       navigator.geolocation.getCurrentPosition(
         pos => {
           currentCoords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-          updateGpsStatus();
+          updateLocationInfo();
         },
         () => {
-          document.getElementById("gpsCoordsText").textContent = "Gagal akses GPS";
+          document.getElementById("koordinatText").textContent = "Gagal membaca GPS";
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
+    }
+
+    function refreshLocationAndClock() {
+      updateClockDisplay();
+      requestGps();
+      showToast("Memperbarui waktu dan lokasi GPS...");
     }
 
     async function startFrontCamera() {
@@ -172,7 +339,7 @@
       const video = document.getElementById("cameraVideo");
       const img = document.getElementById("selfiePreview");
       if (!mediaStream || !video.videoWidth) {
-        showToast("Aktifkan kamera terlebih dahulu.");
+        showToast("Aktifkan kamera depan terlebih dahulu.");
         return;
       }
 
@@ -189,7 +356,20 @@
 
       mediaStream.getTracks().forEach(t => t.stop());
       mediaStream = null;
-      showToast("Foto selfie berhasil diambil.");
+      showToast("Selfie berhasil diambil.");
+    }
+
+    function openSelfieModal() {
+      document.getElementById("selfieModal").classList.add("show");
+      startFrontCamera();
+    }
+
+    function closeSelfieModal() {
+      document.getElementById("selfieModal").classList.remove("show");
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
     }
 
     async function kirimPresensi() {
@@ -218,7 +398,8 @@
           foto_base64: selfieBase64,
           keterangan: document.getElementById("keteranganPresensi").value.trim()
         });
-        showToast(res.message || "Presensi berhasil dikirim.");
+        closeSelfieModal();
+        showToast(res.message || "Presensi berhasil dicatat.");
         setTimeout(() => {
           window.location.href = "beranda.html";
         }, 900);
@@ -229,7 +410,7 @@
       }
     }
 
-    (function initPresensiPage() {
+    (function initPresensiView() {
       if (typeof PresensiAPI === "undefined") return;
       const user = PresensiAPI.getUser();
       if (!user || !user.id_pegawai) {
@@ -237,12 +418,25 @@
         return;
       }
       currentUser = user;
-      const jdw = user.jadwal || {};
-      document.getElementById("lokasiKantorInfo").textContent =
-        (jdw.nama_lokasi || "Kantor DISKUKTRANS ESDM") + " • Radius " + (jdw.radius_meter || 100) + "m";
 
+      const jdw = user.jadwal || {};
+      document.getElementById("lokasiNamaText").textContent =
+        jdw.nama_lokasi || user.alamat_lokasi || "DISKUKTRANS ESDM";
+
+      const jamMasuk = jdw.jam_masuk || "07:30";
+      const jamPulang = jdw.jam_pulang || "15:30";
+      document.getElementById("jadwalRegulerText").textContent = `${jamMasuk} - ${jamPulang} WIB`;
+      document.getElementById("shiftKodeLabel").textContent = `(${user.kode_shift_lokasi || "-"})`;
+      document.getElementById("jamKerjaHariIniText").textContent = `${jamMasuk} - ${jamPulang}`;
+      document.getElementById("jamApelText").textContent = jdw.jam_apel || "--:--";
+
+      const fallbackLat = Number(jdw.latitude || -7.5983524);
+      const fallbackLng = Number(jdw.longitude || 110.9513978);
+      initOrUpdateMap(fallbackLat, fallbackLng);
+
+      updateClockDisplay();
+      setInterval(updateClockDisplay, 15000);
       requestGps();
-      startFrontCamera();
     })();
   </script>
 </body>

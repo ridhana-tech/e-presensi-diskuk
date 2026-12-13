@@ -188,3 +188,203 @@
 .peg-nav {
   grid-template-columns: repeat(5, 1fr);
 }
+
+/* Bottom Nav Pegawai dengan tombol tengah menonjol */
+.peg-nav {
+  grid-template-columns: repeat(5, 1fr);
+  overflow: visible;
+}
+
+.nav-btn-center {
+  position: relative;
+  transform: translateY(-14px);
+}
+
+.fingerprint-fab {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, #6D4CFF 0%, #8366FF 100%);
+  color: #FFFFFF;
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 8px 20px rgba(109, 76, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-btn-center.active .fingerprint-fab {
+  box-shadow: 0 10px 24px rgba(109, 76, 255, 0.5);
+  transform: scale(1.04);
+}
+
+.nav-center-label {
+  margin-top: 2px;
+  font-size: 10.5px;
+}
+
+/* Halaman Presensi ala referensi visual */
+.presensi-map-stage {
+  position: relative;
+  width: 100%;
+  height: 310px;
+  background: #EAE5FA;
+  overflow: hidden;
+}
+
+#presensiMap {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.map-overlay-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.map-circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-soft);
+  background: #FFFFFF;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 6px 18px rgba(30, 27, 46, 0.14);
+}
+
+.clock-floating-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 8px 18px;
+  text-align: center;
+  pointer-events: auto;
+  box-shadow: 0 8px 22px rgba(30, 27, 46, 0.14);
+}
+
+.clock-date-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.clock-time-large {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.15;
+  margin-top: 1px;
+}
+
+.presensi-body-sheet {
+  padding: 16px 18px 0;
+}
+
+.info-panel-soft {
+  background: var(--primary-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 16px;
+}
+
+.info-block {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #E1D9FA;
+}
+
+.info-block:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.info-block-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.info-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-top: 4px;
+}
+
+.info-line-muted {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.work-apel-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.btn-lanjutkan-full {
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(109, 76, 255, 0.25);
+}
+
+.btn-lanjutkan-full:hover {
+  background: var(--primary-dark);
+}
+
+/* Modal Kamera & Kirim Presensi */
+.selfie-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 27, 46, 0.55);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 45;
+}
+
+.selfie-modal-backdrop.show {
+  display: flex;
+}
+
+.selfie-modal-sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  padding: 20px 18px 28px;
+}
