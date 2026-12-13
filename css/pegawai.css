@@ -492,3 +492,75 @@
   gap: 10px;
   margin-top: 6px;
 }
+
+/* ==========================================================================
+   MENU AKSI AKUN (IKON + TEKS SEJAJAR KARTU INFORMASI)
+   ========================================================================== */
+.peg-menu-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.peg-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #FFFFFF;
+  border: none;
+  border-bottom: 1px solid var(--border-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.16s ease;
+}
+
+.peg-menu-item:last-child {
+  border-bottom: none;
+}
+
+.peg-menu-item:hover {
+  background: var(--primary-soft);
+}
+
+.peg-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.peg-menu-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.peg-menu-item.danger .peg-menu-icon {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.peg-menu-item.danger {
+  color: var(--danger-text);
+}
+
+.peg-menu-chevron {
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+}
