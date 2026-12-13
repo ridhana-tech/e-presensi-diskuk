@@ -248,14 +248,21 @@
     }
 
     async function prosesDinas(idPresensi, statusValidasi) {
-      if (!currentAtasan) return;
-      try {
-        const res = await PresensiAPI.validasiDinasLuar(idPresensi, statusValidasi, currentAtasan.id_pegawai);
+    if (!currentAtasan || !currentAtasan.id_pegawai) {
+        showToast("Sesi atasan tidak ditemukan.");
+        return;
+    }
+    try {
+        const res = await PresensiAPI.validasiDinasLuar(
+        idPresensi,
+        statusValidasi,
+        currentAtasan.id_pegawai
+        );
         showToast(res.message || "Status Dinas Luar diperbarui.");
         await loadAtasanBeranda(false);
-      } catch (err) {
+    } catch (err) {
         showToast(err.message || "Gagal memvalidasi Dinas Luar.");
-      }
+    }
     }
 
     async function loadAtasanBeranda(showNotice = false) {

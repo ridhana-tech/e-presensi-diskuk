@@ -183,11 +183,11 @@ const PresensiAPI = {
 
   async validasiDinasLuar(idPresensi, statusValidasi, idAtasan) {
     return gasPost("validasiDinasLuar", {
-      id_presensi: idPresensi,
-      status_validasi: statusValidasi,
-      id_atasan: idAtasan
+        id_presensi: idPresensi,
+        status_validasi: statusValidasi,
+        id_atasan: idAtasan
     });
-  },
+    },
 
   async validasiIzin(idIzin, statusValidasi, idAtasan) {
     return gasPost("validasiIzin", {
