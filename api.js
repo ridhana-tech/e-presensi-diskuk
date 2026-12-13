@@ -2,116 +2,135 @@
  * Helper API Frontend - Presensi PJLP DISKUK
  * Menghubungkan HTML/CSS/JS murni ke Web App Google Apps Script
  */
+const USER_STORAGE_KEY = "presensi_pjlp_user_v1";
+const DEVICE_STORAGE_KEY = "presensi_pjlp_device_id_v1";
+const GAS_URL_STORAGE_KEY = "presensi_pjlp_gas_url_v1";
 
-const API_CONFIG = {
-  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbxQudzAPHTfFPQRFZqAKFGjEUh06IDRZfKnapVVNstTOsxlzegSI-OmEhO1rbAmvCg-1w/exec",
-  STORAGE_USER_KEY: "presensi_pjlp_user_v1",
-  STORAGE_DEVICE_KEY: "presensi_pjlp_device_id_v1"
-};
+// Isi langsung URL Web App Google Apps Script (/exec) bila ingin bypass /api/config
+const DEFAULT_GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxQudzAPHTfFPQRFZqAKFGjEUh06IDRZfKnapVVNstTOsxlzegSI-OmEhO1rbAmvCg-1w/exec";
 
-function getOrCreateDeviceId() {
-  let deviceId = localStorage.getItem(API_CONFIG.STORAGE_DEVICE_KEY);
-  if (!deviceId) {
-    if (window.crypto && typeof window.crypto.randomUUID === "function") {
-      deviceId = "DEV-" + window.crypto.randomUUID();
-    } else {
-      deviceId = "DEV-" + Date.now() + "-" + Math.random().toString(36).substring(2, 10).toUpperCase();
-    }
-    localStorage.setItem(API_CONFIG.STORAGE_DEVICE_KEY, deviceId);
+let resolvedGasUrl =
+  (typeof window !== "undefined" && window.GAS_WEB_APP_URL) ||
+  DEFAULT_GAS_WEB_APP_URL ||
+  localStorage.getItem(GAS_URL_STORAGE_KEY) ||
+  "";
+
+function getDeviceId() {
+  let id = localStorage.getItem(DEVICE_STORAGE_KEY);
+  if (!id) {
+    id = "DEV-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+    localStorage.setItem(DEVICE_STORAGE_KEY, id);
   }
-  return deviceId;
+  return id;
 }
 
-function saveSessionUser(user) {
-  localStorage.setItem(API_CONFIG.STORAGE_USER_KEY, JSON.stringify(user));
-}
+async function ensureGasUrlConfigured() {
+  if (resolvedGasUrl) return resolvedGasUrl;
 
-function getSessionUser() {
   try {
-    const raw = localStorage.getItem(API_CONFIG.STORAGE_USER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (err) {
-    return null;
+    const resp = await fetch("/api/config", { cache: "no-store" });
+    if (resp.ok) {
+      const cfg = await resp.json();
+      if (cfg && cfg.gasWebAppUrl) {
+        resolvedGasUrl = String(cfg.gasWebAppUrl).trim();
+        localStorage.setItem(GAS_URL_STORAGE_KEY, resolvedGasUrl);
+        return resolvedGasUrl;
+      }
+    }
+  } catch (_) {
+    // Abaikan jika berjalan tanpa endpoint /api/config
   }
-}
 
-function clearSessionUser() {
-  localStorage.removeItem(API_CONFIG.STORAGE_USER_KEY);
-}
-
-function ensureGasUrlConfigured() {
-  if (
-    !API_CONFIG.GAS_WEB_APP_URL ||
-    API_CONFIG.GAS_WEB_APP_URL.indexOf("MASUKKAN_URL_WEB_APP") === 0
-  ) {
-    throw new Error("URL Web App Google Apps Script belum diisi pada API_CONFIG.GAS_WEB_APP_URL.");
-  }
+  throw new Error("URL Web App Google Apps Script belum dikonfigurasi.");
 }
 
 async function gasGet(action, params = {}) {
-  ensureGasUrlConfigured();
-  const url = new URL(API_CONFIG.GAS_WEB_APP_URL);
+  const baseUrl = await ensureGasUrlConfigured();
+  const url = new URL(baseUrl);
   url.searchParams.set("action", action);
 
-  Object.keys(params).forEach(key => {
-    if (params[key] !== undefined && params[key] !== null && params[key] !== "") {
-      url.searchParams.set(key, String(params[key]));
+  Object.keys(params).forEach((key) => {
+    const val = params[key];
+    if (val !== undefined && val !== null && val !== "") {
+      url.searchParams.set(key, String(val));
     }
   });
 
-  const response = await fetch(url.toString(), {
+  const resp = await fetch(url.toString(), {
     method: "GET",
-    redirect: "follow"
+    redirect: "follow",
+    cache: "no-store"
   });
 
-  const data = await response.json();
+  if (!resp.ok) {
+    throw new Error("Gagal menghubungi server (HTTP " + resp.status + ").");
+  }
+
+  const data = await resp.json();
   if (!data || data.ok === false) {
-    throw new Error((data && data.error) || "Gagal memuat data dari server.");
+    throw new Error((data && data.error) || "Permintaan GET ditolak server.");
   }
   return data;
 }
 
 async function gasPost(action, payload = {}) {
-  ensureGasUrlConfigured();
+  const baseUrl = await ensureGasUrlConfigured();
   const body = Object.assign({ action: action }, payload);
 
-  // Menggunakan text/plain agar kompatibel dengan Google Apps Script tanpa preflight CORS
-  const response = await fetch(API_CONFIG.GAS_WEB_APP_URL, {
+  const resp = await fetch(baseUrl, {
     method: "POST",
-    headers: {
-      "Content-Type": "text/plain;charset=utf-8"
-    },
-    body: JSON.stringify(body),
-    redirect: "follow"
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body)
   });
 
-  const data = await response.json();
+  if (!resp.ok) {
+    throw new Error("Gagal mengirim data ke server (HTTP " + resp.status + ").");
+  }
+
+  const data = await resp.json();
   if (!data || data.ok === false) {
-    throw new Error((data && data.error) || "Gagal mengirim data ke server.");
+    throw new Error((data && data.error) || "Permintaan POST ditolak server.");
   }
   return data;
 }
 
 const PresensiAPI = {
+  getUser() {
+    try {
+      const raw = localStorage.getItem(USER_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  },
+
+  setUser(userObj) {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userObj));
+  },
+
+  logout() {
+    localStorage.removeItem(USER_STORAGE_KEY);
+  },
+
+  getRedirectPathByRole(user) {
+    const role = String((user && user.role) || "Pegawai").trim().toLowerCase();
+    if (role === "admin") return "admin/admin.html";
+    if (role === "atasan") return "atasan/Atasan-Beranda.html";
+    return "pegawai/beranda.html";
+  },
+
   async login(noHp, password) {
-    const deviceId = getOrCreateDeviceId();
+    const deviceId = getDeviceId();
     const res = await gasPost("login", {
       no_hp: noHp,
       password: password,
       device_id: deviceId
     });
     if (res.user) {
-      saveSessionUser(res.user);
+      this.setUser(res.user);
     }
     return res;
-  },
-
-  logout() {
-    clearSessionUser();
-  },
-
-  getUser() {
-    return getSessionUser();
   },
 
   async getBeranda(idPegawai) {
@@ -119,62 +138,33 @@ const PresensiAPI = {
   },
 
   async getRekap(idPegawai, tahun, bulan) {
-    return gasGet("getRekap", {
-      id_pegawai: idPegawai,
-      tahun: tahun,
-      bulan: bulan
-    });
+    const params = { id_pegawai: idPegawai };
+    if (tahun !== undefined && tahun !== null && tahun !== "") params.tahun = tahun;
+    if (bulan !== undefined && bulan !== null && bulan !== "") params.bulan = bulan;
+    return gasGet("getRekap", params);
   },
 
-  async submitPresensi({ id_pegawai, foto_base64, keterangan = "", latitude = "", longitude = "" }) {
-    return gasPost("submitPresensi", {
-      id_pegawai: id_pegawai,
-      foto_base64: foto_base64,
-      keterangan: keterangan,
-      latitude: latitude,
-      longitude: longitude
-    });
+  async submitPresensi(payload) {
+    return gasPost("submitPresensi", payload);
   },
 
-  async getIzin(idPegawai, tahun, bulan) {
-    return gasGet("getIzin", {
-      id_pegawai: idPegawai,
-      tahun: tahun,
-      bulan: bulan
-    });
+  async getIzin(idPegawai) {
+    return gasGet("getIzin", { id_pegawai: idPegawai });
   },
 
-  async submitIzin({
-    id_pegawai,
-    jenis_izin,
-    tanggal_mulai,
-    tanggal_selesai,
-    keterangan,
-    file_base64 = "",
-    nama_file = "",
-    mime_type = ""
-  }) {
-    return gasPost("submitIzin", {
-      id_pegawai: id_pegawai,
-      jenis_izin: jenis_izin,
-      tanggal_mulai: tanggal_mulai,
-      tanggal_selesai: tanggal_selesai,
-      keterangan: keterangan,
-      file_base64: file_base64,
-      nama_file: nama_file,
-      mime_type: mime_type
-    });
+  async submitIzin(payload) {
+    return gasPost("submitIzin", payload);
   },
 
-  async changePassword(idPegawai, oldPassword, newPassword) {
+  async changePassword(idPegawai, passwordLama, passwordBaru) {
     return gasPost("changePassword", {
       id_pegawai: idPegawai,
-      old_password: oldPassword,
-      new_password: newPassword
+      password_lama: passwordLama,
+      password_baru: passwordBaru
     });
   },
 
- async getAtasanData(idAtasan, tahun, bulan) {
+  async getAtasanData(idAtasan, tahun, bulan) {
     const params = { id_atasan: idAtasan };
     if (tahun !== undefined && tahun !== null && tahun !== "") params.tahun = tahun;
     if (bulan !== undefined && bulan !== null && bulan !== "") params.bulan = bulan;
@@ -183,11 +173,11 @@ const PresensiAPI = {
 
   async validasiDinasLuar(idPresensi, statusValidasi, idAtasan) {
     return gasPost("validasiDinasLuar", {
-        id_presensi: idPresensi,
-        status_validasi: statusValidasi,
-        id_atasan: idAtasan
+      id_presensi: idPresensi,
+      status_validasi: statusValidasi,
+      id_atasan: idAtasan
     });
-    },
+  },
 
   async validasiIzin(idIzin, statusValidasi, idAtasan) {
     return gasPost("validasiIzin", {

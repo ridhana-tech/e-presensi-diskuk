@@ -7,66 +7,65 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/theme.css" />
+  <link rel="stylesheet" href="../css/atasan.css" />
   <style>
-    :root {
-      --primary: #6D4CFF;
-      --primary-soft: #F6F3FF;
-      --bg-page: #FFFFFF;
-      --text-main: #1E1B2E;
-      --text-muted: #6E6A80;
-      --border-soft: #ECE9F6;
-      --danger-bg: #FEF2F2;
-      --danger-text: #B91C1C;
-      --shadow-card: 0 8px 24px rgba(109, 76, 255, 0.08);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-    body { background: #F4F2FA; color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
-
-    .app-shell {
-      width: 100%; max-width: 440px; background: var(--bg-page); min-height: 100vh;
-      position: relative; padding-bottom: 92px; box-shadow: 0 0 40px rgba(30, 27, 46, 0.08);
-    }
-
     .profile-header {
       background: linear-gradient(155deg, #6D4CFF 0%, #8366FF 100%);
-      color: #FFFFFF; padding: 28px 20px 26px;
-      border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
+      color: #FFFFFF;
+      padding: 28px 20px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
     }
-    .profile-name { font-size: 24px; font-weight: 700; line-height: 1.2; }
-    .profile-jabatan { font-size: 16px; font-weight: 600; opacity: 0.95; margin-top: 6px; }
-
-    .main-content { padding: 20px 18px 0; }
+    .profile-name {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .profile-jabatan {
+      font-size: 16px;
+      font-weight: 600;
+      opacity: 0.95;
+      margin-top: 6px;
+    }
     .info-card {
-      background: #FFFFFF; border: 1px solid var(--border-soft); border-radius: 18px;
-      padding: 4px 16px; box-shadow: var(--shadow-card); margin-bottom: 18px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 4px 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
     }
     .info-row {
-      display: flex; justify-content: space-between; gap: 12px;
-      padding: 13px 0; border-bottom: 1px solid var(--border-soft); font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12.5px;
     }
-    .info-row:last-child { border-bottom: none; }
-    .info-k { color: var(--text-muted); font-weight: 500; }
-    .info-v { font-weight: 600; text-align: right; }
-
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    .info-k {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .info-v {
+      font-weight: 600;
+      text-align: right;
+    }
     .btn-logout {
-      width: 100%; padding: 13px; border: 1.5px solid var(--danger-text); border-radius: 14px;
-      background: var(--danger-bg); color: var(--danger-text); font-size: 13.5px; font-weight: 700; cursor: pointer;
+      width: 100%;
+      padding: 13px;
+      border: 1.5px solid var(--danger-text);
+      border-radius: 14px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 440px; height: 68px; background: #FFFFFF;
-      border-top: 1px solid var(--border-soft); display: grid; grid-template-columns: repeat(4, 1fr);
-      align-items: center; box-shadow: 0 -6px 24px rgba(109, 76, 255, 0.08); z-index: 20;
-    }
-    .nav-btn {
-      background: none; border: none; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px; color: #8A859E;
-      font-size: 11px; font-weight: 500; padding: 6px 2px;
-    }
-    .nav-btn.active { color: var(--primary); font-weight: 600; }
-    .nav-btn svg { width: 20px; height: 20px; }
   </style>
 </head>
 <body>
@@ -87,14 +86,14 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Navigasi Atasan">
-      <button class="nav-btn" onclick="window.location.href='atasan-beranda.html'">
+      <button class="nav-btn" onclick="window.location.href='Atasan-Beranda.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
         </svg>
         <span>Beranda</span>
       </button>
 
-      <button class="nav-btn" onclick="window.location.href='atasan-rekap.html'">
+      <button class="nav-btn" onclick="window.location.href='Atasan-Rekap.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="4" width="18" height="17" rx="2"/>
           <line x1="8" y1="2" x2="8" y2="6"/>
@@ -104,7 +103,7 @@
         <span>Rekap</span>
       </button>
 
-      <button class="nav-btn" onclick="window.location.href='atasan-izin.html'">
+      <button class="nav-btn" onclick="window.location.href='Atasan-Izin.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
           <polyline points="14 2 14 8 20 8"/>
@@ -113,7 +112,7 @@
         <span>Izin</span>
       </button>
 
-      <button class="nav-btn active" onclick="window.location.href='atasan-akun.html'">
+      <button class="nav-btn active" onclick="window.location.href='Atasan-Akun.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="8" r="4"/>
           <path d="M4 20a8 8 0 0 1 16 0"/>
@@ -123,24 +122,28 @@
     </nav>
   </div>
 
-  <script src="api.js"></script>
+  <script src="../api.js"></script>
   <script>
     (function initAtasanAkun() {
+      if (typeof PresensiAPI === "undefined") return;
       const user = PresensiAPI.getUser();
       if (!user || !user.id_pegawai) {
-        window.location.href = "index.html";
+        window.location.href = "../login.html";
         return;
       }
       document.getElementById("atasanAkunNama").textContent = user.nama_lengkap || "-";
       document.getElementById("atasanAkunJabatan").textContent = user.kategori_jabatan || "-";
       document.getElementById("atasanHp").textContent = user.no_hp || "-";
-      document.getElementById("atasanLokasi").textContent = (user.jadwal && user.jadwal.alamat_jalan) || "-";
+      document.getElementById("atasanLokasi").textContent =
+        (user.jadwal && user.jadwal.alamat_jalan) || user.alamat_lokasi || "-";
       document.getElementById("atasanRole").textContent = user.role || "Atasan";
     })();
 
     function logoutAtasan() {
-      PresensiAPI.logout();
-      window.location.href = "index.html";
+      if (typeof PresensiAPI !== "undefined") {
+        PresensiAPI.logout();
+      }
+      window.location.href = "../login.html";
     }
   </script>
 </body>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin Web — Presensi PJLP DISKUK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/theme.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body class="admin-web-body">
+  <div id="toast" class="toast"></div>
+
+  <div class="admin-layout">
+    <header class="admin-topbar">
+      <div>
+        <div class="admin-tag">Administrator Web • Presensi PJLP DISKUK</div>
+        <h1 id="adminNama" class="admin-title">Administrator</h1>
+        <div id="adminPeriode" class="admin-sub">Memuat periode...</div>
+      </div>
+
+      <div class="admin-header-actions">
+        <button type="button" class="btn-adm-secondary" onclick="loadAdminDashboard(true)">Segarkan Data</button>
+        <button type="button" class="btn-adm-secondary" onclick="logoutAdmin()">Keluar</button>
+      </div>
+    </header>
+
+    <section class="admin-stats" aria-label="Ringkasan Sistem Admin">
+      <div class="adm-stat-card">
+        <div class="adm-stat-lbl">Akun Aktif</div>
+        <div id="admTotalPegawai" class="adm-stat-num">0</div>
+      </div>
+      <div class="adm-stat-card">
+        <div class="adm-stat-lbl">Device Terkunci</div>
+        <div id="admLockedDevices" class="adm-stat-num">0</div>
+      </div>
+      <div class="adm-stat-card">
+        <div class="adm-stat-lbl">Dinas Luar</div>
+        <div id="admDinasLuar" class="adm-stat-num">0</div>
+      </div>
+      <div class="adm-stat-card">
+        <div class="adm-stat-lbl">Izin Menunggu</div>
+        <div id="admIzinPending" class="adm-stat-num">0</div>
+      </div>
+    </section>
+
+    <section class="admin-panel" aria-label="Manajemen Akun & Perangkat">
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <input
+            type="search"
+            id="searchPegawai"
+            class="adm-search"
+            placeholder="Cari nama, ID pegawai, jabatan, atau No. HP..."
+            oninput="renderPegawaiTable()"
+          />
+          <select id="filterRole" class="adm-select" onchange="renderPegawaiTable()">
+            <option value="">Semua Role</option>
+            <option value="Pegawai">Pegawai</option>
+            <option value="Atasan">Atasan</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <button type="button" class="btn-adm-primary" onclick="openPegawaiModal(null)">+ Tambah Akun</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama &amp; Jabatan</th>
+              <th>No. HP</th>
+              <th>Role</th>
+              <th>Atasan / Shift</th>
+              <th>Rekap Periode</th>
+              <th>Kunci Device</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminPegawaiTbody">
+            <tr>
+              <td colspan="9">Memuat data akun dan rekap...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT AKUN -->
+  <div id="pegawaiModal" class="adm-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="adm-modal-card">
+      <div class="adm-modal-head">
+        <h2 id="modalPegawaiTitle" class="adm-modal-title">Kelola Akun</h2>
+        <button type="button" class="adm-modal-close" onclick="closePegawaiModal()">&times;</button>
+      </div>
+
+      <form id="formPegawaiAdmin" onsubmit="submitPegawaiAdmin(event)">
+        <div class="adm-form-grid">
+          <div class="adm-f-group">
+            <label for="fIdPegawai" class="adm-f-label">ID Pegawai</label>
+            <input type="text" id="fIdPegawai" class="adm-f-input" placeholder="Contoh: PJLP22 atau ADM02" required />
+          </div>
+          <div class="adm-f-group">
+            <label for="fNamaLengkap" class="adm-f-label">Nama Lengkap</label>
+            <input type="text" id="fNamaLengkap" class="adm-f-input" required />
+          </div>
+          <div class="adm-f-group">
+            <label for="fKategoriJabatan" class="adm-f-label">Kategori / Jabatan</label>
+            <input type="text" id="fKategoriJabatan" class="adm-f-input" />
+          </div>
+          <div class="adm-f-group">
+            <label for="fNoHp" class="adm-f-label">Nomor HP</label>
+            <input type="text" id="fNoHp" class="adm-f-input" required />
+          </div>
+          <div class="adm-f-group">
+            <label for="fPassword" class="adm-f-label">Password (kosongkan saat edit bila tetap)</label>
+            <input type="text" id="fPassword" class="adm-f-input" />
+          </div>
+          <div class="adm-f-group">
+            <label for="fRole" class="adm-f-label">Role</label>
+            <select id="fRole" class="adm-f-select">
+              <option value="Pegawai">Pegawai</option>
+              <option value="Atasan">Atasan</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div class="adm-f-group">
+            <label for="fIdAtasan" class="adm-f-label">ID Atasan</label>
+            <input type="text" id="fIdAtasan" class="adm-f-input" placeholder="Contoh: ATS01" />
+          </div>
+          <div class="adm-f-group">
+            <label for="fNamaAtasan" class="adm-f-label">Nama Atasan</label>
+            <input type="text" id="fNamaAtasan" class="adm-f-input" />
+          </div>
+          <div class="adm-f-group">
+            <label for="fKodeShift" class="adm-f-label">Kode Shift / Lokasi</label>
+            <input type="text" id="fKodeShift" class="adm-f-input" />
+          </div>
+          <div class="adm-f-group">
+            <label for="fAlamatLokasi" class="adm-f-label">Alamat / Lokasi</label>
+            <input type="text" id="fAlamatLokasi" class="adm-f-input" placeholder="Kantor DISKUKTRANS ESDM" />
+          </div>
+          <div class="adm-f-group">
+            <label for="fStatusAktif" class="adm-f-label">Status Aktif</label>
+            <select id="fStatusAktif" class="adm-f-select">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="adm-modal-foot">
+          <button type="button" class="btn-adm-cancel" onclick="closePegawaiModal()">Batal</button>
+          <button type="submit" id="btnSimpanPegawai" class="btn-adm-primary">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../api.js"></script>
+  <script>
+    let allPegawaiData = [];
+    let isEditingMode = false;
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function logoutAdmin() {
+      if (typeof PresensiAPI !== "undefined") {
+        PresensiAPI.logout();
+      }
+      window.location.href = "../login.html";
+    }
+
+    function renderPegawaiTable() {
+      const q = String(document.getElementById("searchPegawai").value || "").trim().toLowerCase();
+      const roleFilter = String(document.getElementById("filterRole").value || "").trim();
+      const tbody = document.getElementById("adminPegawaiTbody");
+
+      const list = allPegawaiData.filter(p => {
+        if (roleFilter && String(p.role || "") !== roleFilter) return false;
+        if (!q) return true;
+        return (
+          String(p.id_pegawai).toLowerCase().includes(q) ||
+          String(p.nama_lengkap).toLowerCase().includes(q) ||
+          String(p.kategori_jabatan).toLowerCase().includes(q) ||
+          String(p.no_hp).toLowerCase().includes(q)
+        );
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9">Tidak ada data akun yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(p => {
+        const r = p.rekap || {};
+        const isAktif = String(p.status_aktif || "Aktif").toLowerCase() !== "nonaktif";
+        const statusBadge = isAktif
+          ? `<span class="status-aktif">Aktif</span>`
+          : `<span class="status-nonaktif">Nonaktif</span>`;
+
+        const devText = p.device_id
+          ? `<div class="device-code">${p.device_id}<br/><span>${p.tanggal_kunci_device || "Terkunci"}</span></div>`
+          : `<span class="adm-name-sub">Belum terkunci</span>`;
+
+        return `
+          <tr>
+            <td><strong>${p.id_pegawai}</strong></td>
+            <td>
+              <div class="adm-name-main">${p.nama_lengkap}</div>
+              <div class="adm-name-sub">${p.kategori_jabatan || "-"}</div>
+            </td>
+            <td>${p.no_hp || "-"}</td>
+            <td><span class="role-chip">${p.role || "Pegawai"}</span></td>
+            <td>
+              <div class="adm-name-main">${p.nama_atasan || "-"}</div>
+              <div class="adm-name-sub">Shift: ${p.kode_shift_lokasi || "-"}</div>
+            </td>
+            <td>
+              <div>Hadir: <strong>${Number(r.hadir || 0)}</strong> • Tdk: <strong>${Number(r.tidakHadir || 0)}</strong></div>
+              <div class="adm-name-sub">Telat: ${Number(r.terlambat || 0)} (${Number(r.menitTerlambat || 0)}m) • Izin: ${Number(r.izin || 0)}</div>
+            </td>
+            <td>${devText}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <div class="action-group">
+                <button type="button" class="btn-tbl-edit" onclick="editPegawaiById('${p.id_pegawai}')">Edit</button>
+                <button type="button" class="btn-tbl-reset" onclick="resetDevice('${p.id_pegawai}')">Reset</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openPegawaiModal(peg) {
+      isEditingMode = Boolean(peg);
+      document.getElementById("modalPegawaiTitle").textContent = isEditingMode ? "Edit Akun" : "Tambah Akun Baru";
+      const idInput = document.getElementById("fIdPegawai");
+      idInput.value = peg ? peg.id_pegawai : "";
+      idInput.readOnly = isEditingMode;
+
+      document.getElementById("fNamaLengkap").value = peg ? peg.nama_lengkap : "";
+      document.getElementById("fKategoriJabatan").value = peg ? peg.kategori_jabatan : "";
+      document.getElementById("fNoHp").value = peg ? peg.no_hp : "";
+      document.getElementById("fPassword").value = "";
+      document.getElementById("fRole").value = peg ? peg.role : "Pegawai";
+      document.getElementById("fIdAtasan").value = peg ? peg.id_atasan : "";
+      document.getElementById("fNamaAtasan").value = peg ? peg.nama_atasan : "";
+      document.getElementById("fKodeShift").value = peg ? peg.kode_shift_lokasi : "";
+      document.getElementById("fAlamatLokasi").value = peg ? peg.alamat_lokasi : "Kantor DISKUKTRANS ESDM";
+      document.getElementById("fStatusAktif").value = peg ? peg.status_aktif : "Aktif";
+
+      document.getElementById("pegawaiModal").classList.add("show");
+    }
+
+    function editPegawaiById(idPegawai) {
+      const found = allPegawaiData.find(x => x.id_pegawai === idPegawai);
+      if (found) openPegawaiModal(found);
+    }
+
+    function closePegawaiModal() {
+      document.getElementById("pegawaiModal").classList.remove("show");
+    }
+
+    async function submitPegawaiAdmin(event) {
+      event.preventDefault();
+      const btn = document.getElementById("btnSimpanPegawai");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const res = await PresensiAPI.upsertPegawaiAdmin({
+          id_pegawai: document.getElementById("fIdPegawai").value.trim(),
+          nama_lengkap: document.getElementById("fNamaLengkap").value.trim(),
+          kategori_jabatan: document.getElementById("fKategoriJabatan").value.trim(),
+          no_hp: document.getElementById("fNoHp").value.trim(),
+          password: document.getElementById("fPassword").value.trim(),
+          role: document.getElementById("fRole").value,
+          id_atasan: document.getElementById("fIdAtasan").value.trim(),
+          nama_atasan: document.getElementById("fNamaAtasan").value.trim(),
+          kode_shift_lokasi: document.getElementById("fKodeShift").value.trim(),
+          alamat_lokasi: document.getElementById("fAlamatLokasi").value.trim(),
+          status_aktif: document.getElementById("fStatusAktif").value
+        });
+        closePegawaiModal();
+        showToast(res.message || "Data tersimpan.");
+        await loadAdminDashboard(false);
+      } catch (err) {
+        showToast(err.message || "Gagal menyimpan data.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Data";
+      }
+    }
+
+    async function resetDevice(idPegawai) {
+      try {
+        const res = await PresensiAPI.resetDeviceLock(idPegawai);
+        showToast(res.message || "Device direset.");
+        await loadAdminDashboard(false);
+      } catch (err) {
+        showToast(err.message || "Gagal reset device.");
+      }
+    }
+
+    async function loadAdminDashboard(showNotice = false) {
+      if (typeof PresensiAPI === "undefined") return;
+      const user = PresensiAPI.getUser();
+      if (!user || !user.id_pegawai) {
+        window.location.href = "../login.html";
+        return;
+      }
+
+      document.getElementById("adminNama").textContent = user.nama_lengkap || "Administrator";
+
+      try {
+        const data = await PresensiAPI.getAdminData();
+        if (data.periodeRange) {
+          document.getElementById("adminPeriode").textContent = "Periode: " + data.periodeRange;
+        }
+        const sum = data.summary || {};
+        document.getElementById("admTotalPegawai").textContent = Number(sum.totalPegawai || 0);
+        document.getElementById("admLockedDevices").textContent = Number(sum.lockedDevices || 0);
+        document.getElementById("admDinasLuar").textContent = Number(sum.dinasLuarCount || 0);
+        document.getElementById("admIzinPending").textContent = Number(sum.izinPendingCount || 0);
+
+        allPegawaiData = Array.isArray(data.pegawai) ? data.pegawai : [];
+        renderPegawaiTable();
+        if (showNotice) showToast("Data admin diperbarui.");
+      } catch (err) {
+        showToast(err.message || "Gagal memuat dashboard admin.");
+      }
+    }
+
+    loadAdminDashboard(false);
+  </script>
+</body>
+</html>

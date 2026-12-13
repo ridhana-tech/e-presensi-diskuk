@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda Pegawai — Presensi PJLP DISKUK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/theme.css" />
+  <link rel="stylesheet" href="../css/pegawai.css" />
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <header class="peg-header">
+      <div class="peg-head-top">
+        <div>
+          <div class="peg-tag">Pegawai PJLP • DISKUKTRANS ESDM</div>
+          <h1 id="pegNama" class="peg-name">Memuat...</h1>
+          <div id="pegJabatan" class="peg-sub">Memuat jabatan...</div>
+        </div>
+        <button type="button" class="btn-refresh" onclick="loadPegBeranda(true)">Segarkan</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="peg-card" aria-label="Status Presensi Hari Ini">
+        <div class="item-top">
+          <div>
+            <div class="section-title" style="margin-bottom:2px;">Presensi Hari Ini</div>
+            <div id="pegTanggalHariIni" class="item-meta">-</div>
+          </div>
+          <span id="pegStatusBadge" class="pill pill-wait">Belum Absen</span>
+        </div>
+
+        <div class="peg-info-row">
+          <span class="peg-info-k">Jam Masuk / Pulang</span>
+          <span id="pegJamAbsen" class="peg-info-v">--:-- / --:--</span>
+        </div>
+        <div class="peg-info-row">
+          <span class="peg-info-k">Jenis / Validasi</span>
+          <span id="pegJenisValidasi" class="peg-info-v">-</span>
+        </div>
+
+        <button type="button" class="peg-btn-primary" style="margin-top:10px;" onclick="window.location.href='presensi.html'">
+          Buka Halaman Presensi
+        </button>
+      </section>
+
+      <section class="peg-card" aria-label="Rekap Bulan Berjalan">
+        <div class="section-title" style="margin-bottom:2px;">Rekap Periode Berjalan</div>
+        <div id="pegPeriodeLabel" class="item-meta">Memuat periode...</div>
+
+        <div class="peg-rekap-grid">
+          <div class="peg-rekap-box"><div id="sumHadir" class="peg-rekap-num">0</div><div class="peg-rekap-lbl">Hadir</div></div>
+          <div class="peg-rekap-box"><div id="sumTdkHadir" class="peg-rekap-num">0</div><div class="peg-rekap-lbl">Tdk Hadir</div></div>
+          <div class="peg-rekap-box"><div id="sumTelat" class="peg-rekap-num">0</div><div class="peg-rekap-lbl">Terlambat</div></div>
+          <div class="peg-rekap-box"><div id="sumIzin" class="peg-rekap-num">0</div><div class="peg-rekap-lbl">Izin</div></div>
+        </div>
+        <div id="sumMenitTelat" class="item-meta" style="margin-top:10px; margin-bottom:0;">Akumulasi keterlambatan: 0 menit</div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav peg-nav" aria-label="Navigasi Pegawai">
+      <button class="nav-btn active" onclick="window.location.href='beranda.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button class="nav-btn" onclick="window.location.href='rekap.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Rekap</span>
+      </button>
+      <button class="nav-btn" onclick="window.location.href='presensi.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span>Presensi</span>
+      </button>
+      <button class="nav-btn" onclick="window.location.href='izin.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Izin</span>
+      </button>
+      <button class="nav-btn" onclick="window.location.href='akun.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        <span>Akun</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="../api.js"></script>
+  <script>
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    async function loadPegBeranda(showNotice = false) {
+      if (typeof PresensiAPI === "undefined") return;
+      const user = PresensiAPI.getUser();
+      if (!user || !user.id_pegawai) {
+        window.location.href = "../login.html";
+        return;
+      }
+
+      document.getElementById("pegNama").textContent = user.nama_lengkap || "Pegawai";
+      document.getElementById("pegJabatan").textContent = user.kategori_jabatan || "PJLP";
+
+      try {
+        const data = await PresensiAPI.getBeranda(user.id_pegawai);
+        const sum = data.summary || {};
+        if (data.periodeRange) {
+          document.getElementById("pegPeriodeLabel").textContent = "Periode: " + data.periodeRange;
+        }
+        document.getElementById("sumHadir").textContent = Number(sum.hadir || 0);
+        document.getElementById("sumTdkHadir").textContent = Number(sum.tidakHadir || 0);
+        document.getElementById("sumTelat").textContent = Number(sum.terlambat || 0);
+        document.getElementById("sumIzin").textContent = Number(sum.izin || 0);
+        document.getElementById("sumMenitTelat").textContent =
+          "Akumulasi keterlambatan: " + Number(sum.menitTerlambat || 0) + " menit";
+
+        const today = data.today || {};
+        document.getElementById("pegTanggalHariIni").textContent = today.tanggal || new Date().toLocaleDateString("id-ID");
+        document.getElementById("pegJamAbsen").textContent =
+          (today.jam_masuk || "--:--") + " / " + (today.jam_pulang || "--:--");
+
+        const jenis = today.jenis_presensi || "-";
+        const valAtasan = today.status_validasi_atasan || "-";
+        document.getElementById("pegJenisValidasi").textContent = jenis + " (" + valAtasan + ")";
+
+        const badge = document.getElementById("pegStatusBadge");
+        if (today.jam_masuk) {
+          badge.textContent = "Sudah Masuk";
+          badge.className = "pill pill-ok";
+        } else {
+          badge.textContent = "Belum Absen";
+          badge.className = "pill pill-wait";
+        }
+
+        if (showNotice) showToast("Data beranda diperbarui.");
+      } catch (err) {
+        showToast(err.message || "Gagal memuat data beranda.");
+      }
+    }
+
+    loadPegBeranda(false);
+  </script>
+</body>
+</html>
