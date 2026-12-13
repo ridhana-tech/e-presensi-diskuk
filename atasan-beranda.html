@@ -208,43 +208,38 @@
     }
 
     function renderDinasList(items) {
-      const wrap = document.getElementById("dinasList");
-      if (!Array.isArray(items) || !items.length) {
-        wrap.innerHTML = `<div class="empty-state">Belum ada presensi Dinas Luar bawahan.</div>`;
+    const wrap = document.getElementById("dinasList");
+    const menungguItems = (Array.isArray(items) ? items : []).filter(
+        item => String(item.status_validasi_atasan || "Menunggu").trim() === "Menunggu"
+    );
+
+    if (!menungguItems.length) {
+        wrap.innerHTML = `<div class="empty-state">Tidak ada presensi Dinas Luar yang menunggu validasi.</div>`;
         return;
-      }
+    }
 
-      wrap.innerHTML = items.map(item => {
-        const st = item.status_validasi_atasan || "Menunggu";
-        let pillCls = "pill-wait";
-        if (st === "Disetujui") pillCls = "pill-ok";
-        else if (st === "Ditolak") pillCls = "pill-no";
-
+    wrap.innerHTML = menungguItems.map(item => {
         const fotoLink = item.url_foto_masuk
-          ? `<a class="link-foto" href="${item.url_foto_masuk}" target="_blank" rel="noopener">Lihat Foto Selfie Masuk</a>`
-          : "";
-
-        const actionBtns = st === "Menunggu"
-          ? `<div class="btn-pair">
-               <button type="button" class="btn-setuju" onclick="prosesDinas('${item.id_presensi}', 'Disetujui')">Setujui</button>
-               <button type="button" class="btn-tolak" onclick="prosesDinas('${item.id_presensi}', 'Ditolak')">Tolak</button>
-             </div>`
-          : `<div class="item-meta">Divalidasi oleh: ${item.divalidasi_oleh || "-"}</div>`;
+        ? `<a class="link-foto" href="${item.url_foto_masuk}" target="_blank" rel="noopener">Lihat Foto Selfie Masuk</a>`
+        : "";
 
         return `
-          <article class="item-card">
+        <article class="item-card">
             <div class="item-top">
-              <span class="item-name">${item.nama_pegawai}</span>
-              <span class="pill ${pillCls}">${st}</span>
+            <span class="item-name">${item.nama_pegawai}</span>
+            <span class="pill pill-wait">Menunggu</span>
             </div>
             <div class="item-meta">${item.tanggal_kerja} • Masuk ${item.jam_masuk} • Pulang ${item.jam_pulang}</div>
             <div class="item-meta">Jarak dari titik kantor: ${item.jarak_meter} meter</div>
             <div class="item-ket">${item.keterangan || "Tanpa keterangan tambahan"}</div>
             ${fotoLink}
-            ${actionBtns}
-          </article>
+            <div class="btn-pair">
+            <button type="button" class="btn-setuju" onclick="prosesDinas('${item.id_presensi}', 'Disetujui')">Setujui</button>
+            <button type="button" class="btn-tolak" onclick="prosesDinas('${item.id_presensi}', 'Ditolak')">Tolak</button>
+            </div>
+        </article>
         `;
-      }).join("");
+    }).join("");
     }
 
     async function prosesDinas(idPresensi, statusValidasi) {
