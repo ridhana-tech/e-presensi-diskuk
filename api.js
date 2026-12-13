@@ -172,5 +172,33 @@ const PresensiAPI = {
       old_password: oldPassword,
       new_password: newPassword
     });
-  }
+  },
+
+  async getAtasanData(idAtasan, tahun, bulan) {
+    const params = new URLSearchParams({
+        action: "getAtasanData",
+        id_atasan: idAtasan
+        });
+        if (tahun !== undefined && tahun !== null && tahun !== "") params.set("tahun", tahun);
+        if (bulan !== undefined && bulan !== null && bulan !== "") params.set("bulan", bulan);
+        return await this._get(params);
+    },
+
+    async validasiDinasLuar(idPresensi, statusValidasi, idAtasan) {
+    return await this._post({
+        action: "validasiDinasLuar",
+        id_presensi: idPresensi,
+        status_validasi: statusValidasi,
+        id_atasan: idAtasan
+    });
+    },
+
+    async validasiIzin(idIzin, statusValidasi, idAtasan) {
+    return await this._post({
+        action: "validasiIzin",
+        id_izin: idIzin,
+        status_validasi: statusValidasi,
+        id_atasan: idAtasan
+    });
+    },
 };
