@@ -340,11 +340,16 @@
       margin-top: auto;
     }
 
-    .btn-lanjutkan:hover {
+    .btn-lanjutkan:hover:not(:disabled) {
       background: var(--primary-dark);
     }
 
-    /* Layar Kamera Depan Selfie */
+    .btn-lanjutkan:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Layar Kamera Depan Live Selfie */
     .camera-screen {
       display: none;
       position: fixed;
@@ -457,7 +462,6 @@
       box-shadow: 0 8px 18px rgba(109, 76, 255, 0.28);
     }
 
-    /* Area Setelah Foto Diambil: Keterangan -> Kirim -> Ulang Presensi */
     .after-photo-panel {
       display: none;
       flex-direction: column;
@@ -506,8 +510,13 @@
       box-shadow: 0 8px 18px rgba(109, 76, 255, 0.28);
     }
 
-    .btn-kirim:hover {
+    .btn-kirim:hover:not(:disabled) {
       background: var(--primary-dark);
+    }
+
+    .btn-kirim:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-ulang {
@@ -564,11 +573,11 @@
         </button>
 
         <div class="clock-box">
-          <div id="liveDateText" class="clock-date">Senin, 7 Desember 2026</div>
-          <div id="liveTimeText" class="clock-time">07:25</div>
+          <div id="liveDateText" class="clock-date">Memuat tanggal...</div>
+          <div id="liveTimeText" class="clock-time">--:--</div>
         </div>
 
-        <button type="button" id="refreshLocBtn" class="circle-btn" aria-label="Perbarui Lokasi" onclick="refreshLocation()">
+        <button type="button" id="refreshLocBtn" class="circle-btn" aria-label="Perbarui Lokasi" onclick="refreshLocation(true)">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <polyline points="23 4 23 10 17 10"/>
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
@@ -582,7 +591,7 @@
         <div class="block-row">
           <div class="block-title">
             <span>Lokasi Anda</span>
-            <span id="modeOtomatisBadge" class="mode-pill pill-reguler">Reguler • 12m</span>
+            <span id="modeOtomatisBadge" class="mode-pill pill-reguler">Memuat...</span>
           </div>
           <div class="loc-name">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -596,7 +605,7 @@
               <path d="M12 21s-6-5.35-6-10a6 6 0 1 1 12 0c0 4.65-6 10-6 10z"/>
               <circle cx="12" cy="11" r="2.5"/>
             </svg>
-            <span id="lokasiCoord">-7.5983524, 110.9513978</span>
+            <span id="lokasiCoord">Mengambil koordinat...</span>
           </div>
         </div>
 
@@ -615,7 +624,7 @@
             <span id="jadwalRangeText">07:30 - 16:00 WIB</span>
           </div>
           <div id="bukaMasukInfo" class="window-note">
-            Presensi masuk mulai dibuka 30 menit sebelumnya (07:00 WIB)
+            Presensi masuk mulai dibuka 30 menit sebelumnya
           </div>
         </div>
 
@@ -649,7 +658,7 @@
       </section>
 
       <div id="statusBanner" class="status-banner banner-ok">
-        Berada di dalam radius Kantor DISKUKTRANS ESDM (status otomatis Reguler). Klik LANJUTKAN untuk live selfie kamera depan.
+        Memeriksa lokasi dan status presensi hari ini...
       </div>
 
       <button type="button" id="btnLanjutkan" class="btn-lanjutkan" onclick="openSelfieCamera()">
@@ -678,7 +687,6 @@
           Ambil Foto
         </button>
 
-        <!-- Muncul setelah foto selfie diambil: Keterangan -> Kirim -> Ulang Presensi -->
         <div id="afterPhotoPanel" class="after-photo-panel">
           <div>
             <label for="keteranganPresensi" class="ket-label">Keterangan</label>
@@ -702,13 +710,17 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="api.js"></script>
   <script>
     const presensiState = {
-      namaPegawai: "Rina Kusuma",
+      idPegawai: "",
+      namaPegawai: "Pegawai PJLP",
       lokasiNama: "Kantor DISKUKTRANS ESDM",
-      lat: -7.5983524,
-      lng: 110.9513978,
-      jarakMeter: 12,
+      targetLat: -7.5983524,
+      targetLng: 110.9513978,
+      lat: null,
+      lng: null,
+      jarakMeter: null,
       radiusMaxMeter: 100,
       shiftNama: "Reguler Kantor",
       jamMasukJadwal: "07:30",
@@ -721,8 +733,27 @@
     };
 
     let mapInstance = null;
+    let mapCircle = null;
+    let mapMarker = null;
+
+    function hitungJarakMeter(lat1, lng1, lat2, lng2) {
+      if ([lat1, lng1, lat2, lng2].some(v => v === null || v === undefined || Number.isNaN(Number(v)))) {
+        return null;
+      }
+      const R = 6371000;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const dLat = toRad(Number(lat2) - Number(lat1));
+      const dLng = toRad(Number(lng2) - Number(lng1));
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(Number(lat1))) * Math.cos(toRad(Number(lat2))) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
 
     function isOtomatisDinasLuar() {
+      if (presensiState.jarakMeter === null) return false;
       return Number(presensiState.jarakMeter) > Number(presensiState.radiusMaxMeter);
     }
 
@@ -730,25 +761,39 @@
       return isOtomatisDinasLuar() ? "Dinas Luar" : "Reguler";
     }
 
-    function initMap() {
+    function initOrUpdateMap() {
       if (typeof L === "undefined") return;
+      const centerLat = presensiState.lat !== null ? presensiState.lat : presensiState.targetLat;
+      const centerLng = presensiState.lng !== null ? presensiState.lng : presensiState.targetLng;
+
       try {
-        mapInstance = L.map("mapCanvas", { zoomControl: false, attributionControl: false })
-          .setView([presensiState.lat, presensiState.lng], 16);
+        if (!mapInstance) {
+          mapInstance = L.map("mapCanvas", { zoomControl: false, attributionControl: false })
+            .setView([centerLat, centerLng], 16);
 
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19
-        }).addTo(mapInstance);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19
+          }).addTo(mapInstance);
 
-        L.circle([presensiState.lat, presensiState.lng], {
-          radius: presensiState.radiusMaxMeter,
-          color: "#6D4CFF",
-          fillColor: "#6D4CFF",
-          fillOpacity: 0.14,
-          weight: 2
-        }).addTo(mapInstance);
+          mapCircle = L.circle([presensiState.targetLat, presensiState.targetLng], {
+            radius: presensiState.radiusMaxMeter,
+            color: "#6D4CFF",
+            fillColor: "#6D4CFF",
+            fillOpacity: 0.14,
+            weight: 2
+          }).addTo(mapInstance);
 
-        L.marker([presensiState.lat, presensiState.lng]).addTo(mapInstance);
+          mapMarker = L.marker([centerLat, centerLng]).addTo(mapInstance);
+        } else {
+          mapInstance.setView([centerLat, centerLng], 16);
+          if (mapCircle) {
+            mapCircle.setLatLng([presensiState.targetLat, presensiState.targetLng]);
+            mapCircle.setRadius(presensiState.radiusMaxMeter);
+          }
+          if (mapMarker) {
+            mapMarker.setLatLng([centerLat, centerLng]);
+          }
+        }
       } catch (e) {
         // Fallback peta tetap tampil
       }
@@ -771,7 +816,9 @@
     }
 
     function timeToMinutes(hhmm) {
-      const [h, m] = hhmm.split(":").map(Number);
+      const parts = String(hhmm || "00:00").split(":");
+      const h = Number(parts[0] || 0);
+      const m = Number(parts[1] || 0);
       return h * 60 + m;
     }
 
@@ -782,21 +829,25 @@
       return `${h}:${m}`;
     }
 
-    function hitungKeterlambatanMenit(jamAktualHHMM, jamJadwalHHMM) {
-      const diff = timeToMinutes(jamAktualHHMM) - timeToMinutes(jamJadwalHHMM);
-      return diff > 0 ? diff : 0;
-    }
-
     function renderPresensiInfo() {
       const dinasLuar = isOtomatisDinasLuar();
       const jenisOtomatis = getJenisPresensiOtomatis();
 
       document.getElementById("lokasiNama").textContent = presensiState.lokasiNama;
-      document.getElementById("lokasiCoord").textContent =
-        `${presensiState.lat.toFixed(7)}, ${presensiState.lng.toFixed(7)}`;
+
+      if (presensiState.lat !== null && presensiState.lng !== null) {
+        document.getElementById("lokasiCoord").textContent =
+          `${Number(presensiState.lat).toFixed(7)}, ${Number(presensiState.lng).toFixed(7)}`;
+      } else {
+        document.getElementById("lokasiCoord").textContent = "Menunggu koordinat GPS...";
+      }
 
       const badge = document.getElementById("modeOtomatisBadge");
-      badge.textContent = `${jenisOtomatis} • ${presensiState.jarakMeter}m`;
+      if (presensiState.jarakMeter !== null) {
+        badge.textContent = `${jenisOtomatis} • ${presensiState.jarakMeter}m`;
+      } else {
+        badge.textContent = jenisOtomatis;
+      }
       badge.className = dinasLuar ? "mode-pill pill-dinas" : "mode-pill pill-reguler";
 
       document.getElementById("shiftNameLabel").textContent = presensiState.shiftNama;
@@ -811,8 +862,8 @@
 
       const masukEl = document.getElementById("jamMasukTercatat").querySelector("span");
       const pulangEl = document.getElementById("jamPulangTercatat").querySelector("span");
-      masukEl.textContent = presensiState.jamMasukHariIni || "--:--";
-      pulangEl.textContent = presensiState.jamPulangHariIni || "--:--";
+      masukEl.textContent = presensiState.jamMasukHariIni ? String(presensiState.jamMasukHariIni).slice(0, 5) : "--:--";
+      pulangEl.textContent = presensiState.jamPulangHariIni ? String(presensiState.jamPulangHariIni).slice(0, 5) : "--:--";
 
       const banner = document.getElementById("statusBanner");
       const btnLanjutkan = document.getElementById("btnLanjutkan");
@@ -832,43 +883,96 @@
         btnLanjutkan.textContent = "LANJUTKAN";
         btnLanjutkan.disabled = false;
         banner.className = "status-banner banner-ok";
-        banner.textContent = `Jam masuk tercatat ${presensiState.jamMasukHariIni} WIB. Klik LANJUTKAN untuk live selfie presensi pulang.`;
+        banner.textContent = `Jam masuk tercatat ${String(presensiState.jamMasukHariIni).slice(0, 5)} WIB. Klik LANJUTKAN untuk live selfie presensi pulang.`;
       } else {
         btnLanjutkan.textContent = "PRESENSI HARI INI LENGKAP";
         btnLanjutkan.disabled = true;
         banner.className = "status-banner banner-warn";
-        banner.textContent = `Presensi masuk (${presensiState.jamMasukHariIni}) dan pulang (${presensiState.jamPulangHariIni}) sudah tercatat.`;
+        banner.textContent = `Presensi masuk (${String(presensiState.jamMasukHariIni).slice(0, 5)}) dan pulang (${String(presensiState.jamPulangHariIni).slice(0, 5)}) sudah tercatat.`;
       }
     }
 
-    function refreshLocation() {
+    function refreshLocation(showNotice = false) {
       const btn = document.getElementById("refreshLocBtn");
       btn.classList.add("spinning");
 
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          pos => {
-            presensiState.lat = pos.coords.latitude;
-            presensiState.lng = pos.coords.longitude;
-            if (mapInstance) {
-              mapInstance.setView([presensiState.lat, presensiState.lng], 16);
-            }
-            renderPresensiInfo();
-            btn.classList.remove("spinning");
-            showToast("Lokasi diperbarui.");
-          },
-          () => {
-            btn.classList.remove("spinning");
-            showToast("Menggunakan titik koordinat tersimpan.");
-          },
-          { timeout: 5000 }
-        );
-      } else {
-        setTimeout(() => {
-          btn.classList.remove("spinning");
-          showToast("Lokasi diperbarui.");
-        }, 500);
+      if (!navigator.geolocation) {
+        btn.classList.remove("spinning");
+        if (showNotice) showToast("Geolocation tidak didukung browser ini.");
+        return;
       }
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          presensiState.lat = pos.coords.latitude;
+          presensiState.lng = pos.coords.longitude;
+          presensiState.jarakMeter = hitungJarakMeter(
+            presensiState.lat,
+            presensiState.lng,
+            presensiState.targetLat,
+            presensiState.targetLng
+          );
+          initOrUpdateMap();
+          renderPresensiInfo();
+          btn.classList.remove("spinning");
+          if (showNotice) showToast("Lokasi GPS diperbarui.");
+        },
+        () => {
+          btn.classList.remove("spinning");
+          if (showNotice) showToast("Aktifkan izin lokasi GPS untuk membaca posisi terkini.");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    async function loadTodayScheduleAndStatus() {
+      if (typeof PresensiAPI === "undefined") return;
+      const user = PresensiAPI.getUser();
+      if (!user || !user.id_pegawai) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      presensiState.idPegawai = user.id_pegawai;
+      presensiState.namaPegawai = user.nama_lengkap || "Pegawai PJLP";
+
+      if (user.jadwal) {
+        presensiState.lokasiNama = user.jadwal.nama_lokasi || presensiState.lokasiNama;
+        presensiState.targetLat = Number(user.jadwal.latitude || presensiState.targetLat);
+        presensiState.targetLng = Number(user.jadwal.longitude || presensiState.targetLng);
+        presensiState.radiusMaxMeter = Number(user.jadwal.radius_meter || presensiState.radiusMaxMeter);
+        presensiState.shiftNama = user.jadwal.nama_shift || presensiState.shiftNama;
+        presensiState.jamMasukJadwal = user.jadwal.jam_masuk || presensiState.jamMasukJadwal;
+        presensiState.jamPulangJadwal = user.jadwal.jam_pulang || presensiState.jamPulangJadwal;
+        presensiState.menitBukaSebelum = Number(user.jadwal.menit_buka_sebelum || presensiState.menitBukaSebelum);
+      }
+
+      try {
+        const berandaData = await PresensiAPI.getBeranda(user.id_pegawai);
+        const hariIni = berandaData.hariIni || {};
+        if (hariIni.nama_shift) presensiState.shiftNama = hariIni.nama_shift;
+        if (hariIni.jam_kantor && hariIni.jam_kantor.indexOf(" - ") !== -1) {
+          const parts = hariIni.jam_kantor.replace(" WIB", "").split(" - ");
+          if (parts[0]) presensiState.jamMasukJadwal = parts[0].trim();
+          if (parts[1]) presensiState.jamPulangJadwal = parts[1].trim();
+        }
+        presensiState.jamMasukHariIni = hariIni.jam_masuk || null;
+        presensiState.jamPulangHariIni = hariIni.jam_pulang || null;
+      } catch (err) {
+        // Tetap gunakan jadwal sesi jika fetch awal gagal
+      }
+
+      if (presensiState.lat !== null && presensiState.lng !== null) {
+        presensiState.jarakMeter = hitungJarakMeter(
+          presensiState.lat,
+          presensiState.lng,
+          presensiState.targetLat,
+          presensiState.targetLng
+        );
+      }
+
+      initOrUpdateMap();
+      renderPresensiInfo();
     }
 
     async function startFrontCamera() {
@@ -965,58 +1069,51 @@
       document.getElementById("cameraScreen").classList.remove("show");
     }
 
-    function kirimPresensi() {
+    async function kirimPresensi() {
       if (!presensiState.fotoDataUrl) {
         showToast("Silakan ambil foto live selfie terlebih dahulu.");
         return;
       }
-
-      const keterangan = document.getElementById("keteranganPresensi").value.trim();
-      const jenisOtomatis = getJenisPresensiOtomatis();
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const jamSekarang = `${hh}:${mm}`;
-
-      if (!presensiState.jamMasukHariIni) {
-        const menitBuka = timeToMinutes(presensiState.jamMasukJadwal) - presensiState.menitBukaSebelum;
-        const menitNow = timeToMinutes(jamSekarang);
-
-        if (menitNow < menitBuka) {
-          showToast(
-            `Presensi masuk baru dibuka ${presensiState.menitBukaSebelum} menit sebelum jam shift (${minutesToHHMM(menitBuka)} WIB).`
-          );
-          return;
-        }
-
-        const telat = hitungKeterlambatanMenit(jamSekarang, presensiState.jamMasukJadwal);
-        presensiState.jamMasukHariIni = jamSekarang;
-        renderPresensiInfo();
-        closeSelfieCamera();
-
-        if (telat > 0) {
-          showToast(
-            `Presensi Masuk (${jenisOtomatis}) ${jamSekarang} • Terlambat ${telat} menit (tetap Hadir).`
-          );
-        } else {
-          showToast(`Presensi Masuk (${jenisOtomatis}) ${jamSekarang} berhasil dikirim.`);
-        }
+      if (typeof PresensiAPI === "undefined" || !presensiState.idPegawai) {
+        showToast("Sesi pegawai belum tersedia.");
         return;
       }
 
-      if (!presensiState.jamPulangHariIni) {
-        presensiState.jamPulangHariIni = jamSekarang;
+      const keterangan = document.getElementById("keteranganPresensi").value.trim();
+      const btnKirim = document.getElementById("btnKirimPresensi");
+      btnKirim.disabled = true;
+      btnKirim.textContent = "Mengirim...";
+
+      try {
+        const res = await PresensiAPI.submitPresensi({
+          id_pegawai: presensiState.idPegawai,
+          foto_base64: presensiState.fotoDataUrl,
+          keterangan: keterangan,
+          latitude: presensiState.lat !== null ? presensiState.lat : "",
+          longitude: presensiState.lng !== null ? presensiState.lng : ""
+        });
+
+        if (res.tipe === "Masuk") {
+          presensiState.jamMasukHariIni = res.jam || presensiState.jamMasukHariIni;
+        } else if (res.tipe === "Pulang") {
+          presensiState.jamPulangHariIni = res.jam || presensiState.jamPulangHariIni;
+        }
+
         renderPresensiInfo();
         closeSelfieCamera();
-        showToast(
-          `Presensi Pulang (${jenisOtomatis}) ${jamSekarang} berhasil dikirim${keterangan ? " dengan keterangan" : ""}.`
-        );
+        showToast(res.message || "Presensi berhasil dikirim.");
+        await loadTodayScheduleAndStatus();
+      } catch (err) {
+        showToast(err.message || "Gagal mengirim presensi.");
+      } finally {
+        btnKirim.disabled = false;
+        btnKirim.textContent = "Kirim";
       }
     }
 
     function handleBack() {
       stopFrontCamera();
-      showToast("Kembali ke Beranda.");
+      window.location.href = "beranda.html";
     }
 
     function showToast(msg) {
@@ -1024,13 +1121,15 @@
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
     }
 
     updateClock();
     setInterval(updateClock, 1000);
-    initMap();
+    initOrUpdateMap();
     renderPresensiInfo();
+    refreshLocation(false);
+    loadTodayScheduleAndStatus();
   </script>
 </body>
 </html>
