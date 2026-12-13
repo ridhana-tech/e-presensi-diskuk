@@ -17,12 +17,7 @@
       --text-main: #1E1B2E;
       --text-muted: #6E6A80;
       --border-soft: #ECE9F6;
-      --success-bg: #EAF8F1;
-      --success-text: #15803D;
-      --warn-bg: #FFF6E5;
       --warn-text: #B45309;
-      --danger-bg: #FEF2F2;
-      --danger-text: #B91C1C;
       --shadow-card: 0 8px 24px rgba(109, 76, 255, 0.08);
     }
 
@@ -101,12 +96,19 @@
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 14px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       font-size: 11.5px;
       display: flex;
-      align-items: center;
-      gap: 7px;
-      line-height: 1.35;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.38;
+    }
+
+    .loc-coord-sub {
+      display: block;
+      font-size: 10.5px;
+      opacity: 0.88;
+      margin-top: 2px;
     }
 
     .main-content {
@@ -368,15 +370,18 @@
           <h1 id="berandaNama" class="user-name">Memuat...</h1>
           <div id="berandaJabatan" class="user-role">Presensi PJLP DISKUK</div>
         </div>
-        <button type="button" class="refresh-pill" onclick="loadBerandaData(true)">Segarkan</button>
+        <button type="button" class="refresh-pill" onclick="refreshAllBeranda(true)">Segarkan</button>
       </div>
 
       <div class="location-pill">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;">
           <path d="M12 21s-6-5.35-6-10a6 6 0 1 1 12 0c0 4.65-6 10-6 10z"/>
           <circle cx="12" cy="11" r="2.5"/>
         </svg>
-        <span id="berandaAlamat">Memuat lokasi penugasan...</span>
+        <div>
+          <span id="berandaLokasiPonsel">Mengambil lokasi perangkat ponsel...</span>
+          <small id="berandaKoordinatPonsel" class="loc-coord-sub">Menunggu koordinat GPS...</small>
+        </div>
       </div>
     </header>
 
@@ -495,6 +500,8 @@
 
   <script src="api.js"></script>
   <script>
+    let fallbackLocationText = "Lokasi Perangkat Ponsel";
+
     function showToast(msg) {
       const toast = document.getElementById("toast");
       toast.textContent = msg;
@@ -507,12 +514,68 @@
       window.location.href = targetPage;
     }
 
+    function formatShortTime(val) {
+      if (!val) return "--:--";
+      const str = String(val).trim();
+      const match = str.match(/(\d{1,2}:\d{2})/);
+      return match ? match[1].padStart(5, "0") : str;
+    }
+
+    async function reverseGeocode(lat, lng) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=17&addressdetails=1`;
+        const resp = await fetch(url, {
+          headers: { "Accept": "application/json" }
+        });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const addr = data.address || {};
+        const jalan = addr.road || addr.pedestrian || addr.footway || addr.hamlet || "";
+        const kelDesa = addr.village || addr.suburb || addr.neighbourhood || "";
+        const kec = addr.city_district || addr.subcounty || addr.county || "";
+        const parts = [jalan, kelDesa, kec].filter(Boolean);
+        if (parts.length) return parts.join(", ");
+        if (data.display_name) {
+          return String(data.display_name).split(",").slice(0, 3).join(",").trim();
+        }
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function loadDeviceLocation() {
+      const locTextEl = document.getElementById("berandaLokasiPonsel");
+      const coordEl = document.getElementById("berandaKoordinatPonsel");
+
+      if (!navigator.geolocation) {
+        locTextEl.textContent = fallbackLocationText;
+        coordEl.textContent = "GPS tidak didukung perangkat ini";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const lat = Number(pos.coords.latitude);
+          const lng = Number(pos.coords.longitude);
+          coordEl.textContent = `${lat.toFixed(7)}, ${lng.toFixed(7)}`;
+
+          const alamatPonsel = await reverseGeocode(lat, lng);
+          locTextEl.textContent = alamatPonsel || fallbackLocationText;
+        },
+        () => {
+          locTextEl.textContent = fallbackLocationText;
+          coordEl.textContent = "Aktifkan izin lokasi ponsel untuk membaca koordinat asli";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
     function applyUserFallback(user) {
       document.getElementById("berandaNama").textContent = user.nama_lengkap || "Pegawai PJLP";
       document.getElementById("berandaJabatan").textContent = user.kategori_jabatan || "PJLP";
-      const alamat = (user.jadwal && (user.jadwal.alamat_jalan || user.jadwal.nama_lokasi)) || "DISKUKTRANS ESDM Karanganyar";
-      document.getElementById("berandaAlamat").textContent = alamat;
       if (user.jadwal) {
+        fallbackLocationText = user.jadwal.alamat_jalan || user.jadwal.nama_lokasi || fallbackLocationText;
         document.getElementById("todayShiftBadge").textContent = user.jadwal.nama_shift || "Jadwal";
         document.getElementById("todayHoursRange").textContent =
           `${user.jadwal.jam_masuk || "--:--"} - ${user.jadwal.jam_pulang || "--:--"} WIB`;
@@ -526,8 +589,10 @@
 
       document.getElementById("berandaNama").textContent = peg.nama_lengkap || user.nama_lengkap || "-";
       document.getElementById("berandaJabatan").textContent = peg.kategori_jabatan || user.kategori_jabatan || "-";
-      document.getElementById("berandaAlamat").textContent =
-        peg.alamat_jalan || (user.jadwal && user.jadwal.alamat_jalan) || "-";
+
+      if (peg.alamat_jalan) {
+        fallbackLocationText = peg.alamat_jalan;
+      }
 
       if (data.periodeRange) {
         document.getElementById("periodeRangeText").textContent = data.periodeRange;
@@ -543,20 +608,29 @@
       document.getElementById("todayDateText").textContent = hariIni.tanggal_teks || "Hari Ini";
       document.getElementById("todayShiftBadge").textContent = hariIni.nama_shift || "Jadwal";
       document.getElementById("todayHoursRange").textContent = hariIni.jam_kantor || "--:-- - --:-- WIB";
-      document.getElementById("todayJamMasuk").textContent = hariIni.jam_masuk || "--:--";
-      document.getElementById("todayJamPulang").textContent = hariIni.jam_pulang || "--:--";
+
+      const jamMasukFormatted = formatShortTime(hariIni.jam_masuk);
+      const jamPulangFormatted = formatShortTime(hariIni.jam_pulang);
+      document.getElementById("todayJamMasuk").textContent = jamMasukFormatted;
+      document.getElementById("todayJamPulang").textContent = jamPulangFormatted;
 
       const noteEl = document.getElementById("todayStatusNote");
+      const jenisLabel = hariIni.jenis_presensi ? ` • ${hariIni.jenis_presensi}` : "";
+      const validasiDinas =
+        hariIni.jenis_presensi === "Dinas Luar" && hariIni.status_validasi_atasan
+          ? ` (${hariIni.status_validasi_atasan} Atasan)`
+          : "";
+
       if (!hariIni.jam_masuk) {
         noteEl.textContent = "Anda belum melakukan presensi masuk hari ini. Tekan tombol Fingerprint untuk presensi.";
       } else if (!hariIni.jam_pulang) {
         const telat = Number(hariIni.menit_terlambat || 0);
-        const jenis = hariIni.jenis_presensi ? ` (${hariIni.jenis_presensi})` : "";
         noteEl.textContent = telat > 0
-          ? `Masuk ${hariIni.jam_masuk}${jenis} • Terlambat ${telat} menit (tetap Hadir). Jangan lupa presensi pulang.`
-          : `Masuk ${hariIni.jam_masuk}${jenis} tercatat. Tekan Fingerprint saat jam pulang.`;
+          ? `Masuk ${jamMasukFormatted}${jenisLabel}${validasiDinas} • Terlambat ${telat} menit (tetap Hadir).`
+          : `Masuk ${jamMasukFormatted}${jenisLabel}${validasiDinas} tercatat. Tekan Fingerprint saat jam pulang.`;
       } else {
-        noteEl.textContent = `Presensi hari ini lengkap (Masuk ${hariIni.jam_masuk} • Pulang ${hariIni.jam_pulang}).`;
+        noteEl.textContent =
+          `Presensi hari ini lengkap${jenisLabel}${validasiDinas} (Masuk ${jamMasukFormatted} • Pulang ${jamPulangFormatted}).`;
       }
     }
 
@@ -585,7 +659,12 @@
       }
     }
 
-    loadBerandaData(false);
+    function refreshAllBeranda(showNotice = false) {
+      loadDeviceLocation();
+      loadBerandaData(showNotice);
+    }
+
+    refreshAllBeranda(false);
   </script>
 </body>
 </html>
