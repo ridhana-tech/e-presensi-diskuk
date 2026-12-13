@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda — Presensi PJLP DISKUK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6D4CFF;
+      --primary-dark: #5535E8;
+      --primary-light: #EFEBFF;
+      --primary-soft: #F6F3FF;
+      --bg-page: #FFFFFF;
+      --text-main: #1E1B2E;
+      --text-muted: #6E6A80;
+      --border-soft: #ECE9F6;
+      --success-bg: #EAF8F1;
+      --success-text: #15803D;
+      --warn-bg: #FFF6E5;
+      --warn-text: #B45309;
+      --danger-bg: #FEF2F2;
+      --danger-text: #B91C1C;
+      --shadow-card: 0 8px 24px rgba(109, 76, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #F4F2FA;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-page);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 98px;
+      box-shadow: 0 0 40px rgba(30, 27, 46, 0.08);
+    }
+
+    .hero-header {
+      background: linear-gradient(155deg, #6D4CFF 0%, #8366FF 100%);
+      color: #FFFFFF;
+      padding: 24px 20px 28px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+    }
+
+    .greeting-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .greeting-sub {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .user-name {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .user-role {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
+
+    .refresh-pill {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .location-pill {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.35;
+    }
+
+    .main-content {
+      padding: 18px 18px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .periode-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #E2DAFF;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* 4 Kartu Berangka Tengah + "hari" */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+      margin-top: 6px;
+    }
+
+    .stat-unit {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stat-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--warn-text);
+      margin-top: 4px;
+    }
+
+    /* Kartu Status Hari Ini */
+    .today-card {
+      background: var(--primary-soft);
+      border: 1px solid #E2DAFF;
+      border-radius: 20px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .today-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .today-date {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .today-shift {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: #FFFFFF;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #E2DAFF;
+    }
+
+    .today-hours {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .today-v {
+      height: 36px;
+      background: var(--border-soft);
+    }
+
+    .today-col {
+      text-align: center;
+    }
+
+    .today-col-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .today-col-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .today-note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Bottom Navigation (5 items) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 72px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      box-shadow: 0 -6px 24px rgba(109, 76, 255, 0.08);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #8A859E;
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 6px 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .fp-btn-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      top: -16px;
+    }
+
+    .fp-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(109, 76, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .fp-btn svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .fp-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <header class="hero-header">
+      <div class="greeting-row">
+        <div>
+          <div class="greeting-sub">Selamat datang,</div>
+          <h1 id="berandaNama" class="user-name">Memuat...</h1>
+          <div id="berandaJabatan" class="user-role">Presensi PJLP DISKUK</div>
+        </div>
+        <button type="button" class="refresh-pill" onclick="loadBerandaData(true)">Segarkan</button>
+      </div>
+
+      <div class="location-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;">
+          <path d="M12 21s-6-5.35-6-10a6 6 0 1 1 12 0c0 4.65-6 10-6 10z"/>
+          <circle cx="12" cy="11" r="2.5"/>
+        </svg>
+        <span id="berandaAlamat">Memuat lokasi penugasan...</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="section-head">
+        <h2 class="section-title">Rekap Kehadiran</h2>
+        <span id="periodeRangeText" class="periode-badge">01 - --</span>
+      </div>
+
+      <section class="stats-grid" aria-label="Ringkasan Kehadiran">
+        <div class="stat-card">
+          <div class="stat-label">Hadir</div>
+          <div id="countHadir" class="stat-number">0</div>
+          <div class="stat-unit">hari</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Tidak Hadir</div>
+          <div id="countTidakHadir" class="stat-number">0</div>
+          <div class="stat-unit">hari</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Terlambat</div>
+          <div id="countTerlambat" class="stat-number">0</div>
+          <div class="stat-unit">hari</div>
+          <div id="subMenitTerlambat" class="stat-sub">Total: 0 menit</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Izin</div>
+          <div id="countIzin" class="stat-number">0</div>
+          <div class="stat-unit">hari</div>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <h2 class="section-title">Presensi Hari Ini</h2>
+        <span id="todayShiftBadge" class="periode-badge">Jadwal</span>
+      </div>
+
+      <section class="today-card" aria-label="Status Presensi Hari Ini">
+        <div class="today-top">
+          <span id="todayDateText" class="today-date">Memuat tanggal...</span>
+          <span id="todayHoursRange" class="today-shift">--:-- - --:-- WIB</span>
+        </div>
+
+        <div class="today-hours">
+          <div class="today-col">
+            <div class="today-col-label">Jam Masuk</div>
+            <div id="todayJamMasuk" class="today-col-val">--:--</div>
+          </div>
+          <div class="today-v"></div>
+          <div class="today-col">
+            <div class="today-col-label">Jam Pulang</div>
+            <div id="todayJamPulang" class="today-col-val">--:--</div>
+          </div>
+        </div>
+
+        <div id="todayStatusNote" class="today-note">
+          Tekan tombol tengah Fingerprint untuk melakukan presensi masuk atau pulang.
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <button class="nav-btn active" data-nav="beranda" onclick="navigateTo('beranda.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+        <span>Beranda</span>
+      </button>
+
+      <button class="nav-btn" data-nav="rekap" onclick="navigateTo('rekap.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="17" rx="2"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Rekap</span>
+      </button>
+
+      <div class="fp-btn-wrap">
+        <button class="fp-btn" aria-label="Presensi Fingerprint" onclick="navigateTo('presensi.html')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+            <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+            <path d="M2 12a10 10 0 0 1 18-6"/>
+            <path d="M5 19.5A9 9 0 0 1 8 4.5"/>
+          </svg>
+        </button>
+        <span class="fp-label">Fingerprint</span>
+      </div>
+
+      <button class="nav-btn" data-nav="izin" onclick="navigateTo('izin.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="9" y1="13" x2="15" y2="13"/>
+          <line x1="9" y1="17" x2="13" y2="17"/>
+        </svg>
+        <span>Izin</span>
+      </button>
+
+      <button class="nav-btn" data-nav="akun" onclick="navigateTo('akun.html')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20a8 8 0 0 1 16 0"/>
+        </svg>
+        <span>Akun</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function navigateTo(targetPage) {
+      window.location.href = targetPage;
+    }
+
+    function applyUserFallback(user) {
+      document.getElementById("berandaNama").textContent = user.nama_lengkap || "Pegawai PJLP";
+      document.getElementById("berandaJabatan").textContent = user.kategori_jabatan || "PJLP";
+      const alamat = (user.jadwal && (user.jadwal.alamat_jalan || user.jadwal.nama_lokasi)) || "DISKUKTRANS ESDM Karanganyar";
+      document.getElementById("berandaAlamat").textContent = alamat;
+      if (user.jadwal) {
+        document.getElementById("todayShiftBadge").textContent = user.jadwal.nama_shift || "Jadwal";
+        document.getElementById("todayHoursRange").textContent =
+          `${user.jadwal.jam_masuk || "--:--"} - ${user.jadwal.jam_pulang || "--:--"} WIB`;
+      }
+    }
+
+    function renderBerandaResponse(data, user) {
+      const peg = data.pegawai || {};
+      const rekap = data.rekap || {};
+      const hariIni = data.hariIni || {};
+
+      document.getElementById("berandaNama").textContent = peg.nama_lengkap || user.nama_lengkap || "-";
+      document.getElementById("berandaJabatan").textContent = peg.kategori_jabatan || user.kategori_jabatan || "-";
+      document.getElementById("berandaAlamat").textContent =
+        peg.alamat_jalan || (user.jadwal && user.jadwal.alamat_jalan) || "-";
+
+      if (data.periodeRange) {
+        document.getElementById("periodeRangeText").textContent = data.periodeRange;
+      }
+
+      document.getElementById("countHadir").textContent = Number(rekap.hadir || 0);
+      document.getElementById("countTidakHadir").textContent = Number(rekap.tidakHadir || 0);
+      document.getElementById("countTerlambat").textContent = Number(rekap.terlambat || 0);
+      document.getElementById("subMenitTerlambat").textContent =
+        `Total: ${Number(rekap.menitTerlambat || 0)} menit`;
+      document.getElementById("countIzin").textContent = Number(rekap.izin || 0);
+
+      document.getElementById("todayDateText").textContent = hariIni.tanggal_teks || "Hari Ini";
+      document.getElementById("todayShiftBadge").textContent = hariIni.nama_shift || "Jadwal";
+      document.getElementById("todayHoursRange").textContent = hariIni.jam_kantor || "--:-- - --:-- WIB";
+      document.getElementById("todayJamMasuk").textContent = hariIni.jam_masuk || "--:--";
+      document.getElementById("todayJamPulang").textContent = hariIni.jam_pulang || "--:--";
+
+      const noteEl = document.getElementById("todayStatusNote");
+      if (!hariIni.jam_masuk) {
+        noteEl.textContent = "Anda belum melakukan presensi masuk hari ini. Tekan tombol Fingerprint untuk presensi.";
+      } else if (!hariIni.jam_pulang) {
+        const telat = Number(hariIni.menit_terlambat || 0);
+        const jenis = hariIni.jenis_presensi ? ` (${hariIni.jenis_presensi})` : "";
+        noteEl.textContent = telat > 0
+          ? `Masuk ${hariIni.jam_masuk}${jenis} • Terlambat ${telat} menit (tetap Hadir). Jangan lupa presensi pulang.`
+          : `Masuk ${hariIni.jam_masuk}${jenis} tercatat. Tekan Fingerprint saat jam pulang.`;
+      } else {
+        noteEl.textContent = `Presensi hari ini lengkap (Masuk ${hariIni.jam_masuk} • Pulang ${hariIni.jam_pulang}).`;
+      }
+    }
+
+    async function loadBerandaData(showNotice = false) {
+      if (typeof PresensiAPI === "undefined") {
+        showToast("api.js belum termuat.");
+        return;
+      }
+
+      const user = PresensiAPI.getUser();
+      if (!user || !user.id_pegawai) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      applyUserFallback(user);
+
+      try {
+        const data = await PresensiAPI.getBeranda(user.id_pegawai);
+        renderBerandaResponse(data, user);
+        if (showNotice) {
+          showToast("Data beranda diperbarui.");
+        }
+      } catch (err) {
+        showToast(err.message || "Gagal memuat data beranda.");
+      }
+    }
+
+    loadBerandaData(false);
+  </script>
+</body>
+</html>
