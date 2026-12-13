@@ -174,49 +174,43 @@ const PresensiAPI = {
     });
   },
 
-  async getAtasanData(idAtasan, tahun, bulan) {
-    const params = new URLSearchParams({
-        action: "getAtasanData",
-        id_atasan: idAtasan
-        });
-        if (tahun !== undefined && tahun !== null && tahun !== "") params.set("tahun", tahun);
-        if (bulan !== undefined && bulan !== null && bulan !== "") params.set("bulan", bulan);
-        return await this._get(params);
-    },
+ async getAtasanData(idAtasan, tahun, bulan) {
+    const params = { id_atasan: idAtasan };
+    if (tahun !== undefined && tahun !== null && tahun !== "") params.tahun = tahun;
+    if (bulan !== undefined && bulan !== null && bulan !== "") params.bulan = bulan;
+    return gasGet("getAtasanData", params);
+  },
 
-    async validasiDinasLuar(idPresensi, statusValidasi, idAtasan) {
-    return await this._post({
-        action: "validasiDinasLuar",
-        id_presensi: idPresensi,
-        status_validasi: statusValidasi,
-        id_atasan: idAtasan
+  async validasiDinasLuar(idPresensi, statusValidasi, idAtasan) {
+    return gasPost("validasiDinasLuar", {
+      id_presensi: idPresensi,
+      status_validasi: statusValidasi,
+      id_atasan: idAtasan
     });
-    },
+  },
 
-    async validasiIzin(idIzin, statusValidasi, idAtasan) {
-    return await this._post({
-        action: "validasiIzin",
-        id_izin: idIzin,
-        status_validasi: statusValidasi,
-        id_atasan: idAtasan
+  async validasiIzin(idIzin, statusValidasi, idAtasan) {
+    return gasPost("validasiIzin", {
+      id_izin: idIzin,
+      status_validasi: statusValidasi,
+      id_atasan: idAtasan
     });
-    },
+  },
 
-    async getAdminData(tahun, bulan) {
-        const params = new URLSearchParams({ action: "getAdminData" });
-        if (tahun !== undefined && tahun !== null && tahun !== "") params.set("tahun", tahun);
-        if (bulan !== undefined && bulan !== null && bulan !== "") params.set("bulan", bulan);
-        return await this._get(params);
-        },
+  async getAdminData(tahun, bulan) {
+    const params = {};
+    if (tahun !== undefined && tahun !== null && tahun !== "") params.tahun = tahun;
+    if (bulan !== undefined && bulan !== null && bulan !== "") params.bulan = bulan;
+    return gasGet("getAdminData", params);
+  },
 
-        async resetDeviceLock(idPegawai) {
-        return await this._post({
-            action: "resetDeviceLock",
-            id_pegawai: idPegawai
-        });
-        },
+  async resetDeviceLock(idPegawai) {
+    return gasPost("resetDeviceLock", {
+      id_pegawai: idPegawai
+    });
+  },
 
-        async upsertPegawaiAdmin(pegawaiPayload) {
-        return await this._post(Object.assign({ action: "upsertPegawaiAdmin" }, pegawaiPayload));
-        },
+  async upsertPegawaiAdmin(pegawaiPayload) {
+    return gasPost("upsertPegawaiAdmin", pegawaiPayload);
+  }
 };
