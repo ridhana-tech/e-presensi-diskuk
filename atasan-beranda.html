@@ -194,6 +194,7 @@
   <script src="api.js"></script>
   <script>
     let currentAtasan = null;
+    let currentDinasList = [];
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -208,56 +209,38 @@
     }
 
     function renderDinasList(items) {
-    const wrap = document.getElementById("dinasList");
-    const menungguItems = (Array.isArray(items) ? items : []).filter(
+      const wrap = document.getElementById("dinasList");
+      const menungguItems = (Array.isArray(items) ? items : []).filter(
         item => String(item.status_validasi_atasan || "Menunggu").trim() === "Menunggu"
-    );
+      );
 
-    if (!menungguItems.length) {
+      if (!menungguItems.length) {
         wrap.innerHTML = `<div class="empty-state">Tidak ada presensi Dinas Luar yang menunggu validasi.</div>`;
         return;
-    }
+      }
 
-    wrap.innerHTML = menungguItems.map(item => {
+      wrap.innerHTML = menungguItems.map(item => {
         const fotoLink = item.url_foto_masuk
-        ? `<a class="link-foto" href="${item.url_foto_masuk}" target="_blank" rel="noopener">Lihat Foto Selfie Masuk</a>`
-        : "";
+          ? `<a class="link-foto" href="${item.url_foto_masuk}" target="_blank" rel="noopener">Lihat Foto Selfie Masuk</a>`
+          : "";
 
         return `
-        <article class="item-card">
+          <article class="item-card">
             <div class="item-top">
-            <span class="item-name">${item.nama_pegawai}</span>
-            <span class="pill pill-wait">Menunggu</span>
+              <span class="item-name">${item.nama_pegawai}</span>
+              <span class="pill pill-wait">Menunggu</span>
             </div>
             <div class="item-meta">${item.tanggal_kerja} • Masuk ${item.jam_masuk} • Pulang ${item.jam_pulang}</div>
             <div class="item-meta">Jarak dari titik kantor: ${item.jarak_meter} meter</div>
             <div class="item-ket">${item.keterangan || "Tanpa keterangan tambahan"}</div>
             ${fotoLink}
             <div class="btn-pair">
-            <button type="button" class="btn-setuju" onclick="prosesDinas('${item.id_presensi}', 'Disetujui')">Setujui</button>
-            <button type="button" class="btn-tolak" onclick="prosesDinas('${item.id_presensi}', 'Ditolak')">Tolak</button>
+              <button type="button" class="btn-setuju" onclick="prosesDinas('${item.id_presensi}', 'Disetujui')">Setujui</button>
+              <button type="button" class="btn-tolak" onclick="prosesDinas('${item.id_presensi}', 'Ditolak')">Tolak</button>
             </div>
-        </article>
+          </article>
         `;
-    }).join("");
-    }
-
-    async function prosesDinas(idPresensi, statusValidasi) {
-    if (!currentAtasan || !currentAtasan.id_pegawai) {
-        showToast("Sesi atasan tidak ditemukan.");
-        return;
-    }
-    try {
-        const res = await PresensiAPI.validasiDinasLuar(
-        idPresensi,
-        statusValidasi,
-        currentAtasan.id_pegawai
-        );
-        showToast(res.message || "Status Dinas Luar diperbarui.");
-        await loadAtasanBeranda(false);
-    } catch (err) {
-        showToast(err.message || "Gagal memvalidasi Dinas Luar.");
-    }
+      }).join("");
     }
 
     async function loadAtasanBeranda(showNotice = false) {
@@ -279,10 +262,38 @@
         document.getElementById("sumPendingDinas").textContent = Number(sum.pendingDinas || 0);
         document.getElementById("sumPendingIzin").textContent = Number(sum.pendingIzin || 0);
 
-        renderDinasList(data.dinasLuar || []);
+        currentDinasList = Array.isArray(data.dinasLuar) ? data.dinasLuar : [];
+        renderDinasList(currentDinasList);
         if (showNotice) showToast("Data beranda atasan diperbarui.");
       } catch (err) {
         showToast(err.message || "Gagal memuat data atasan.");
+      }
+    }
+
+    async function prosesDinas(idPresensi, statusValidasi) {
+      if (!currentAtasan || !currentAtasan.id_pegawai) {
+        showToast("Sesi atasan tidak ditemukan.");
+        return;
+      }
+      try {
+        const res = await PresensiAPI.validasiDinasLuar(
+          idPresensi,
+          statusValidasi,
+          currentAtasan.id_pegawai
+        );
+
+        currentDinasList = currentDinasList.filter(item => item.id_presensi !== idPresensi);
+        renderDinasList(currentDinasList);
+
+        const badgeDinas = document.getElementById("sumPendingDinas");
+        if (badgeDinas) {
+          badgeDinas.textContent = Math.max(0, Number(badgeDinas.textContent || 0) - 1);
+        }
+
+        showToast(res.message || "Status Dinas Luar diperbarui.");
+        await loadAtasanBeranda(false);
+      } catch (err) {
+        showToast(err.message || "Gagal memvalidasi Dinas Luar.");
       }
     }
 
