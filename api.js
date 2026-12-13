@@ -201,4 +201,22 @@ const PresensiAPI = {
         id_atasan: idAtasan
     });
     },
+
+    async getAdminData(tahun, bulan) {
+        const params = new URLSearchParams({ action: "getAdminData" });
+        if (tahun !== undefined && tahun !== null && tahun !== "") params.set("tahun", tahun);
+        if (bulan !== undefined && bulan !== null && bulan !== "") params.set("bulan", bulan);
+        return await this._get(params);
+        },
+
+        async resetDeviceLock(idPegawai) {
+        return await this._post({
+            action: "resetDeviceLock",
+            id_pegawai: idPegawai
+        });
+        },
+
+        async upsertPegawaiAdmin(pegawaiPayload) {
+        return await this._post(Object.assign({ action: "upsertPegawaiAdmin" }, pegawaiPayload));
+        },
 };

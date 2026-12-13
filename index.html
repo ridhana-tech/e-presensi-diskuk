@@ -306,7 +306,7 @@
     }
 
     function redirectByRole(user) {
-      const role = String((user && user.role) || "User").trim();
+      const role = String((user && user.role) || "Pegawai").trim().toLowerCase();
       if (role === "Admin") {
         window.location.href = "admin.html";
       } else if (role === "Atasan") {
