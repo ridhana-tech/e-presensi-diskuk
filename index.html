@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — Presensi PJLP DISKUK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6D4CFF;
+      --primary-dark: #5535E8;
+      --primary-light: #EFEBFF;
+      --primary-soft: #F6F3FF;
+      --bg-page: #FFFFFF;
+      --text-main: #1E1B2E;
+      --text-muted: #6E6A80;
+      --border-soft: #ECE9F6;
+      --danger-bg: #FEF2F2;
+      --danger-text: #B91C1C;
+      --shadow-card: 0 10px 28px rgba(109, 76, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #F4F2FA;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-page);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(30, 27, 46, 0.1);
+      border: 1px solid var(--border-soft);
+    }
+
+    .brand-header {
+      background: linear-gradient(155deg, #6D4CFF 0%, #8366FF 100%);
+      color: #FFFFFF;
+      padding: 32px 24px 28px;
+      text-align: center;
+    }
+
+    .brand-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .brand-icon svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .login-body {
+      padding: 24px 22px 28px;
+    }
+
+    .form-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .form-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .alert-error {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #FECACA;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .alert-error.show {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 13px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input.has-toggle {
+      padding-right: 44px;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toggle-pass-btn:hover {
+      color: var(--primary);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13.5px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(109, 76, 255, 0.28);
+      margin-top: 6px;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-login:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .device-note {
+      margin-top: 16px;
+      background: var(--primary-soft);
+      border: 1px solid #E3DCFF;
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .device-note strong {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-shell">
+    <header class="brand-header">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+          <path d="M2 12a10 10 0 0 1 18-6"/>
+          <path d="M5 19.5A9 9 0 0 1 8 4.5"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Presensi PJLP DISKUK</h1>
+      <p class="brand-subtitle">Dinas Koperasi, Usaha Kecil, Transmigrasi, Energi dan Sumber Daya Mineral Kab. Karanganyar</p>
+    </header>
+
+    <main class="login-body">
+      <h2 class="form-title">Masuk Akun</h2>
+      <p class="form-desc">Gunakan Nomor HP dan password yang terdaftar.</p>
+
+      <div id="loginError" class="alert-error" role="alert"></div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label for="noHpInput" class="form-label">Nomor HP</label>
+          <input
+            type="tel"
+            id="noHpInput"
+            class="form-input"
+            placeholder="Contoh: 081234567890"
+            autocomplete="tel"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput" class="form-label">Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="passwordInput"
+              class="form-input has-toggle"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="toggle-pass-btn"
+              aria-label="Tampilkan atau sembunyikan password"
+              onclick="togglePasswordVisibility()"
+            >
+              <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmitLogin" class="btn-login">
+          Masuk
+        </button>
+      </form>
+
+      <div class="device-note">
+        <strong>Info Perangkat:</strong> Akun pegawai PJLP akan otomatis terkunci pada perangkat pertama kali login (kecuali role Admin dan Atasan).
+      </div>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    function showError(message) {
+      const box = document.getElementById("loginError");
+      box.textContent = message;
+      box.classList.add("show");
+    }
+
+    function hideError() {
+      const box = document.getElementById("loginError");
+      box.textContent = "";
+      box.classList.remove("show");
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById("passwordInput");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function redirectByRole(user) {
+      const role = String((user && user.role) || "User").trim();
+      if (role === "Admin") {
+        window.location.href = "admin.html";
+      } else if (role === "Atasan") {
+        window.location.href = "atasan.html";
+      } else {
+        window.location.href = "beranda.html";
+      }
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      hideError();
+
+      const noHp = document.getElementById("noHpInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const btn = document.getElementById("btnSubmitLogin");
+
+      if (!noHp || !password) {
+        showError("Nomor HP dan password wajib diisi.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memeriksa akun...";
+
+      try {
+        const res = await PresensiAPI.login(noHp, password);
+        redirectByRole(res.user);
+      } catch (err) {
+        showError(err.message || "Gagal masuk. Periksa kembali Nomor HP dan password.");
+        btn.disabled = false;
+        btn.textContent = "Masuk";
+      }
+    }
+
+    // Jika sudah ada sesi aktif, langsung arahkan sesuai role
+    (function checkExistingSession() {
+      if (typeof PresensiAPI !== "undefined" && PresensiAPI.getUser) {
+        const existingUser = PresensiAPI.getUser();
+        if (existingUser && existingUser.id_pegawai) {
+          redirectByRole(existingUser);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

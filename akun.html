@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akun — Presensi PJLP DISKUK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6D4CFF;
+      --primary-dark: #5535E8;
+      --primary-light: #EFEBFF;
+      --primary-soft: #F6F3FF;
+      --bg-page: #FFFFFF;
+      --text-main: #1E1B2E;
+      --text-muted: #6E6A80;
+      --border-soft: #ECE9F6;
+      --danger-bg: #FEF2F2;
+      --danger-text: #B91C1C;
+      --shadow-card: 0 8px 24px rgba(109, 76, 255, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #F4F2FA;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-page);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 98px;
+      box-shadow: 0 0 40px rgba(30, 27, 46, 0.08);
+    }
+
+    /* Header Identitas Langsung Nama & Jabatan Font Besar */
+    .profile-header {
+      background: linear-gradient(155deg, #6D4CFF 0%, #8366FF 100%);
+      color: #FFFFFF;
+      padding: 28px 20px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+    }
+
+    .profile-name {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.2px;
+    }
+
+    .profile-jabatan {
+      font-size: 16px;
+      font-weight: 600;
+      opacity: 0.95;
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    .main-content {
+      padding: 20px 18px 0;
+    }
+
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    /* Info Card */
+    .info-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 4px 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .info-item:last-child {
+      border-bottom: none;
+    }
+
+    .info-key {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .info-val {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    /* Action Menu List */
+    .menu-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    .action-row {
+      width: 100%;
+      background: #FFFFFF;
+      border: none;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .action-row:last-child {
+      border-bottom: none;
+    }
+
+    .action-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .action-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .action-icon.danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .action-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .action-label.danger {
+      color: var(--danger-text);
+    }
+
+    .action-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .chevron {
+      color: #9C97B0;
+      font-size: 18px;
+    }
+
+    /* Modal Ganti Password */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 46, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 16px 36px rgba(30, 27, 46, 0.2);
+      border: 1px solid var(--border-soft);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 13px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Bottom Navigation (5 items) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 72px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      box-shadow: 0 -6px 24px rgba(109, 76, 255, 0.08);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #8A859E;
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 6px 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .fp-btn-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      top: -16px;
+    }
+
+    .fp-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(109, 76, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .fp-btn svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .fp-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <header class="profile-header">
+      <h1 id="akunNama" class="profile-name">Rina Kusuma</h1>
+      <div id="akunJabatan" class="profile-jabatan">Resepsionis</div>
+    </header>
+
+    <main class="main-content">
+      <div class="section-title">Informasi Pegawai & Jadwal</div>
+      <section class="info-card" aria-label="Detail Profil">
+        <div class="info-item">
+          <span class="info-key">Nomor HP</span>
+          <span id="akunHp" class="info-val">081234567890</span>
+        </div>
+        <div class="info-item">
+          <span class="info-key">Lokasi Kerja</span>
+          <span id="akunLokasi" class="info-val">Jl. Lawu No. 204, Karanganyar</span>
+        </div>
+        <div class="info-item">
+          <span class="info-key">Shift / Jam Kerja</span>
+          <span id="akunShift" class="info-val">Reguler (07.30 - 16.00 WIB)</span>
+        </div>
+        <div class="info-item">
+          <span class="info-key">Nama Atasan</span>
+          <span id="akunAtasan" class="info-val">Bambang Wijaya</span>
+        </div>
+      </section>
+
+      <div class="section-title">Pengaturan Akun</div>
+      <section class="menu-card" aria-label="Menu Akun">
+        <button type="button" class="action-row" onclick="openPasswordModal()">
+          <div class="action-left">
+            <div class="action-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="action-label">Ganti Password</div>
+              <div class="action-sub">Perbarui kata sandi akun Anda</div>
+            </div>
+          </div>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+
+        <button type="button" class="action-row" onclick="handleLogout()">
+          <div class="action-left">
+            <div class="action-icon danger">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+            </div>
+            <div>
+              <div class="action-label danger">Keluar</div>
+              <div class="action-sub">Akhiri sesi presensi saat ini</div>
+            </div>
+          </div>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- MODAL GANTI PASSWORD -->
+    <div id="passwordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="passModalTitle" class="modal-title">Ganti Password</h2>
+          <button type="button" class="close-btn" aria-label="Tutup" onclick="closePasswordModal()">&times;</button>
+        </div>
+
+        <form id="formGantiPassword" onsubmit="submitGantiPassword(event)">
+          <div class="form-group">
+            <label for="oldPass" class="form-label">Password Lama</label>
+            <input type="password" id="oldPass" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="newPass" class="form-label">Password Baru</label>
+            <input type="password" id="newPass" class="form-input" minlength="6" required />
+          </div>
+          <div class="form-group">
+            <label for="confirmPass" class="form-label">Konfirmasi Password Baru</label>
+            <input type="password" id="confirmPass" class="form-input" minlength="6" required />
+          </div>
+          <button type="submit" class="btn-save">Simpan Password</button>
+        </form>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <button class="nav-btn" data-nav="beranda" onclick="handleNav('beranda', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+        <span>Beranda</span>
+      </button>
+
+      <button class="nav-btn" data-nav="rekap" onclick="handleNav('rekap', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="17" rx="2"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Rekap</span>
+      </button>
+
+      <div class="fp-btn-wrap">
+        <button class="fp-btn" aria-label="Presensi Fingerprint" onclick="handleFingerprint()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+            <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+            <path d="M2 12a10 10 0 0 1 18-6"/>
+            <path d="M5 19.5A9 9 0 0 1 8 4.5"/>
+          </svg>
+        </button>
+        <span class="fp-label">Fingerprint</span>
+      </div>
+
+      <button class="nav-btn" data-nav="izin" onclick="handleNav('izin', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="9" y1="13" x2="15" y2="13"/>
+          <line x1="9" y1="17" x2="13" y2="17"/>
+        </svg>
+        <span>Izin</span>
+      </button>
+
+      <button class="nav-btn active" data-nav="akun" onclick="handleNav('akun', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20a8 8 0 0 1 16 0"/>
+        </svg>
+        <span>Akun</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const akunUser = {
+      nama: "Rina Kusuma",
+      jabatan: "Resepsionis",
+      noHp: "081234567890",
+      lokasi: "Jl. Lawu No. 204, Karanganyar",
+      shiftText: "Reguler (07.30 - 16.00 WIB)",
+      atasan: "Bambang Wijaya"
+    };
+
+    function renderAkun(user) {
+      document.getElementById("akunNama").textContent = user.nama;
+      document.getElementById("akunJabatan").textContent = user.jabatan;
+      document.getElementById("akunHp").textContent = user.noHp;
+      document.getElementById("akunLokasi").textContent = user.lokasi;
+      document.getElementById("akunShift").textContent = user.shiftText;
+      document.getElementById("akunAtasan").textContent = user.atasan;
+    }
+
+    function openPasswordModal() {
+      document.getElementById("formGantiPassword").reset();
+      document.getElementById("passwordModal").classList.add("show");
+    }
+
+    function closePasswordModal() {
+      document.getElementById("passwordModal").classList.remove("show");
+    }
+
+    function submitGantiPassword(event) {
+      event.preventDefault();
+      const newPass = document.getElementById("newPass").value;
+      const confirmPass = document.getElementById("confirmPass").value;
+
+      if (newPass !== confirmPass) {
+        showToast("Konfirmasi password baru tidak sama.");
+        return;
+      }
+
+      closePasswordModal();
+      showToast("Password berhasil diperbarui.");
+    }
+
+    function handleLogout() {
+      showToast("Anda telah keluar. Mengarahkan ke halaman login...");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function handleNav(menu, btnEl) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      showToast(`Membuka menu: ${menu.toUpperCase()}`);
+    }
+
+    function handleFingerprint() {
+      showToast("Membuka mode Presensi Fingerprint");
+    }
+
+    renderAkun(akunUser);
+  </script>
+</body>
+</html>
