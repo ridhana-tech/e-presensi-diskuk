@@ -279,6 +279,11 @@
       margin-top: 6px;
     }
 
+    .btn-save:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     /* Bottom Navigation (5 items) */
     .bottom-nav {
       position: fixed;
@@ -385,8 +390,8 @@
 
   <div class="app-shell">
     <header class="profile-header">
-      <h1 id="akunNama" class="profile-name">Rina Kusuma</h1>
-      <div id="akunJabatan" class="profile-jabatan">Resepsionis</div>
+      <h1 id="akunNama" class="profile-name">Memuat...</h1>
+      <div id="akunJabatan" class="profile-jabatan">Memuat...</div>
     </header>
 
     <main class="main-content">
@@ -394,19 +399,19 @@
       <section class="info-card" aria-label="Detail Profil">
         <div class="info-item">
           <span class="info-key">Nomor HP</span>
-          <span id="akunHp" class="info-val">081234567890</span>
+          <span id="akunHp" class="info-val">-</span>
         </div>
         <div class="info-item">
           <span class="info-key">Lokasi Kerja</span>
-          <span id="akunLokasi" class="info-val">Jl. Lawu No. 204, Karanganyar</span>
+          <span id="akunLokasi" class="info-val">-</span>
         </div>
         <div class="info-item">
           <span class="info-key">Shift / Jam Kerja</span>
-          <span id="akunShift" class="info-val">Reguler (07.30 - 16.00 WIB)</span>
+          <span id="akunShift" class="info-val">-</span>
         </div>
         <div class="info-item">
           <span class="info-key">Nama Atasan</span>
-          <span id="akunAtasan" class="info-val">Bambang Wijaya</span>
+          <span id="akunAtasan" class="info-val">-</span>
         </div>
       </section>
 
@@ -468,20 +473,20 @@
             <label for="confirmPass" class="form-label">Konfirmasi Password Baru</label>
             <input type="password" id="confirmPass" class="form-input" minlength="6" required />
           </div>
-          <button type="submit" class="btn-save">Simpan Password</button>
+          <button type="submit" id="btnSimpanPass" class="btn-save">Simpan Password</button>
         </form>
       </div>
     </div>
 
     <nav class="bottom-nav" aria-label="Navigasi Utama">
-      <button class="nav-btn" data-nav="beranda" onclick="handleNav('beranda', this)">
+      <button class="nav-btn" data-nav="beranda" onclick="navigateTo('beranda.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
         </svg>
         <span>Beranda</span>
       </button>
 
-      <button class="nav-btn" data-nav="rekap" onclick="handleNav('rekap', this)">
+      <button class="nav-btn" data-nav="rekap" onclick="navigateTo('rekap.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="4" width="18" height="17" rx="2"/>
           <line x1="8" y1="2" x2="8" y2="6"/>
@@ -492,7 +497,7 @@
       </button>
 
       <div class="fp-btn-wrap">
-        <button class="fp-btn" aria-label="Presensi Fingerprint" onclick="handleFingerprint()">
+        <button class="fp-btn" aria-label="Presensi Fingerprint" onclick="navigateTo('presensi.html')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
             <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
@@ -504,7 +509,7 @@
         <span class="fp-label">Fingerprint</span>
       </div>
 
-      <button class="nav-btn" data-nav="izin" onclick="handleNav('izin', this)">
+      <button class="nav-btn" data-nav="izin" onclick="navigateTo('izin.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
           <polyline points="14 2 14 8 20 8"/>
@@ -514,7 +519,7 @@
         <span>Izin</span>
       </button>
 
-      <button class="nav-btn active" data-nav="akun" onclick="handleNav('akun', this)">
+      <button class="nav-btn active" data-nav="akun" onclick="navigateTo('akun.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="8" r="4"/>
           <path d="M4 20a8 8 0 0 1 16 0"/>
@@ -524,23 +529,25 @@
     </nav>
   </div>
 
+  <script src="api.js"></script>
   <script>
-    const akunUser = {
-      nama: "Rina Kusuma",
-      jabatan: "Resepsionis",
-      noHp: "081234567890",
-      lokasi: "Jl. Lawu No. 204, Karanganyar",
-      shiftText: "Reguler (07.30 - 16.00 WIB)",
-      atasan: "Bambang Wijaya"
-    };
+    let activeUser = null;
 
     function renderAkun(user) {
-      document.getElementById("akunNama").textContent = user.nama;
-      document.getElementById("akunJabatan").textContent = user.jabatan;
-      document.getElementById("akunHp").textContent = user.noHp;
-      document.getElementById("akunLokasi").textContent = user.lokasi;
-      document.getElementById("akunShift").textContent = user.shiftText;
-      document.getElementById("akunAtasan").textContent = user.atasan;
+      const jadwal = user.jadwal || {};
+      const namaShift = jadwal.nama_shift || "Reguler";
+      const jamRange = (jadwal.jam_masuk && jadwal.jam_pulang)
+        ? `${jadwal.jam_masuk} - ${jadwal.jam_pulang} WIB`
+        : "-";
+
+      document.getElementById("akunNama").textContent = user.nama_lengkap || "-";
+      document.getElementById("akunJabatan").textContent = user.kategori_jabatan || "-";
+      document.getElementById("akunHp").textContent = user.no_hp || "-";
+      document.getElementById("akunLokasi").textContent =
+        jadwal.alamat_jalan || jadwal.nama_lokasi || "-";
+      document.getElementById("akunShift").textContent =
+        jamRange !== "-" ? `${namaShift} (${jamRange})` : namaShift;
+      document.getElementById("akunAtasan").textContent = user.nama_atasan || "-";
     }
 
     function openPasswordModal() {
@@ -552,8 +559,14 @@
       document.getElementById("passwordModal").classList.remove("show");
     }
 
-    function submitGantiPassword(event) {
+    async function submitGantiPassword(event) {
       event.preventDefault();
+      if (typeof PresensiAPI === "undefined" || !activeUser || !activeUser.id_pegawai) {
+        showToast("Sesi akun tidak ditemukan.");
+        return;
+      }
+
+      const oldPass = document.getElementById("oldPass").value;
       const newPass = document.getElementById("newPass").value;
       const confirmPass = document.getElementById("confirmPass").value;
 
@@ -562,12 +575,31 @@
         return;
       }
 
-      closePasswordModal();
-      showToast("Password berhasil diperbarui.");
+      const btn = document.getElementById("btnSimpanPass");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        await PresensiAPI.changePassword(activeUser.id_pegawai, oldPass, newPass);
+        closePasswordModal();
+        showToast("Password berhasil diperbarui.");
+      } catch (err) {
+        showToast(err.message || "Gagal memperbarui password.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Password";
+      }
     }
 
     function handleLogout() {
-      showToast("Anda telah keluar. Mengarahkan ke halaman login...");
+      if (typeof PresensiAPI !== "undefined" && PresensiAPI.logout) {
+        PresensiAPI.logout();
+      }
+      window.location.href = "index.html";
+    }
+
+    function navigateTo(targetPage) {
+      window.location.href = targetPage;
     }
 
     function showToast(msg) {
@@ -578,17 +610,19 @@
       window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
-    function handleNav(menu, btnEl) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btnEl.classList.add("active");
-      showToast(`Membuka menu: ${menu.toUpperCase()}`);
-    }
-
-    function handleFingerprint() {
-      showToast("Membuka mode Presensi Fingerprint");
-    }
-
-    renderAkun(akunUser);
+    (function initAkunPage() {
+      if (typeof PresensiAPI === "undefined" || !PresensiAPI.getUser) {
+        showToast("api.js belum termuat.");
+        return;
+      }
+      const user = PresensiAPI.getUser();
+      if (!user || !user.id_pegawai) {
+        window.location.href = "index.html";
+        return;
+      }
+      activeUser = user;
+      renderAkun(user);
+    })();
   </script>
 </body>
 </html>
