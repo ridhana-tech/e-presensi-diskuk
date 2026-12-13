@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Izin — Presensi PJLP DISKUK</title>
+  <title>Pengajuan Izin — Presensi PJLP DISKUK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -23,9 +23,7 @@
       --warn-text: #B45309;
       --danger-bg: #FEF2F2;
       --danger-text: #B91C1C;
-      --info-bg: #EEF2FF;
-      --info-text: #4338CA;
-      --shadow-card: 0 8px 24px rgba(109, 76, 255, 0.07);
+      --shadow-card: 0 8px 24px rgba(109, 76, 255, 0.08);
     }
 
     * {
@@ -53,372 +51,78 @@
       box-shadow: 0 0 40px rgba(30, 27, 46, 0.08);
     }
 
-    /* Header */
     .top-header {
       background: linear-gradient(155deg, #6D4CFF 0%, #8366FF 100%);
       color: #FFFFFF;
-      padding: 20px 18px 24px;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
+      padding: 22px 20px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
     }
 
-    .header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .header-title {
-      font-size: 17px;
+    .page-title {
+      font-size: 19px;
       font-weight: 700;
     }
 
-    .header-sub {
+    .page-sub {
       font-size: 11.5px;
-      opacity: 0.9;
+      opacity: 0.92;
       margin-top: 2px;
     }
 
-    .btn-add-izin {
-      background: #FFFFFF;
-      color: var(--primary);
-      border: none;
-      border-radius: 12px;
-      padding: 9px 13px;
-      font-size: 12px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      box-shadow: 0 6px 14px rgba(30, 27, 46, 0.14);
-      white-space: nowrap;
-    }
-
     .main-content {
-      padding: 16px 18px 0;
+      padding: 18px 18px 0;
     }
 
-    /* Baris 1 Bulan, 01 - sekarang & Icon Filter di atas 3 kotak ringkasan */
-    .period-filter-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .period-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .pill-1bulan {
-      background: var(--primary-soft);
-      border: 1.5px solid var(--primary);
-      color: var(--primary);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .range-text {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .filter-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1.5px solid var(--border-soft);
-      background: #FFFFFF;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
-    }
-
-    .filter-icon-btn:hover,
-    .filter-icon-btn.has-custom {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-    }
-
-    /* 3 Kotak Ringkasan Jumlah Pengajuan Izin */
-    .rekap-mini-grid {
+    /* Ringkasan Izin */
+    .summary-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    .mini-card {
+    .sum-box {
       background: #FFFFFF;
       border: 1px solid var(--border-soft);
       border-radius: 16px;
-      padding: 12px 8px;
+      padding: 11px 8px;
       text-align: center;
       box-shadow: var(--shadow-card);
     }
 
-    .mini-num {
+    .sum-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sum-val {
       font-size: 20px;
       font-weight: 700;
       color: var(--primary);
-      line-height: 1.15;
-    }
-
-    .mini-num.ok { color: var(--success-text); }
-    .mini-num.warn { color: var(--warn-text); }
-
-    .mini-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-muted);
       margin-top: 3px;
     }
 
-    .section-title {
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section-badge {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--primary);
+    /* Form Card */
+    .form-card {
       background: var(--primary-soft);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    /* Daftar Rekap Izin */
-    .izin-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .izin-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 15px 16px;
+      border: 1px solid #E2DAFF;
+      border-radius: 20px;
+      padding: 16px;
       box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
     }
 
-    .izin-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .izin-type {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .izin-duration {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 3px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .izin-dates {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .izin-desc {
-      font-size: 12px;
-      color: var(--text-main);
-      line-height: 1.45;
-      padding-top: 8px;
-      border-top: 1px dashed #E5E0F5;
-    }
-
-    .izin-footer {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .file-tag {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--primary);
-      background: var(--primary-soft);
-      padding: 4px 10px;
-      border-radius: 8px;
-      max-width: 190px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .status-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 11px;
-      border-radius: 999px;
-    }
-
-    .st-pending { background: var(--warn-bg); color: var(--warn-text); }
-    .st-approved { background: var(--success-bg); color: var(--success-text); }
-    .st-rejected { background: var(--danger-bg); color: var(--danger-text); }
-
-    .empty-state {
-      background: #FFFFFF;
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 24px 16px;
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    /* Pop-up Filter Tahun & Bulan */
-    .filter-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(30, 27, 46, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 45;
-    }
-
-    .filter-modal-backdrop.show {
-      display: flex;
-    }
-
-    .filter-modal-card {
-      width: 100%;
-      max-width: 380px;
-      background: #FFFFFF;
-      border-radius: 22px;
-      padding: 20px 18px;
-      box-shadow: 0 16px 36px rgba(30, 27, 46, 0.2);
-      border: 1px solid var(--border-soft);
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .btn-outline {
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border-soft);
-      background: #FFFFFF;
-      color: var(--text-muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-apply {
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: none;
-      background: var(--primary);
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 6px 14px rgba(109, 76, 255, 0.25);
-    }
-
-    /* Modal Form Ajukan Izin */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(30, 27, 46, 0.48);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 40;
-    }
-
-    .modal-backdrop.show {
-      display: flex;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #FFFFFF;
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      padding: 20px 18px 28px;
-      box-shadow: 0 -10px 32px rgba(30, 27, 46, 0.18);
-    }
-
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .sheet-title {
-      font-size: 16px;
+    .card-heading {
+      font-size: 14px;
       font-weight: 700;
       color: var(--text-main);
-    }
-
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      border: none;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 18px;
-      font-weight: 600;
-      cursor: pointer;
+      margin-bottom: 12px;
     }
 
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .form-label {
@@ -426,26 +130,36 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text-main);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .req-star {
       color: var(--danger-text);
+      font-weight: 700;
     }
 
-    .form-control {
+    .form-select,
+    .form-input,
+    .form-textarea {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border: 1.5px solid var(--border-soft);
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-main);
       background: #FFFFFF;
       outline: none;
     }
 
-    .form-control:focus {
+    .form-select:focus,
+    .form-input:focus,
+    .form-textarea:focus {
       border-color: var(--primary);
+    }
+
+    .form-textarea {
+      min-height: 74px;
+      resize: vertical;
     }
 
     .date-grid {
@@ -454,78 +168,154 @@
       gap: 10px;
     }
 
-    .lama-box {
-      background: var(--primary-soft);
-      border: 1.5px solid #DDD4FF;
+    .file-drop {
+      background: #FFFFFF;
+      border: 1.5px dashed #B9A7FF;
       border-radius: 13px;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
     }
 
-    .lama-label {
+    .file-drop-title {
       font-size: 12px;
       font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .lama-value {
-      font-size: 14px;
-      font-weight: 700;
       color: var(--primary);
     }
 
-    .upload-box {
-      display: none;
-      background: #FAF8FF;
-      border: 1.5px dashed #C7B9FF;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .upload-box.show {
-      display: block;
-    }
-
-    .upload-hint {
+    .file-drop-sub {
       font-size: 11px;
       color: var(--text-muted);
-      margin-top: 6px;
-      line-height: 1.4;
-    }
-
-    .file-preview-name {
-      margin-top: 6px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--primary);
+      margin-top: 3px;
       word-break: break-all;
     }
 
-    textarea.form-control {
-      resize: vertical;
-      min-height: 82px;
+    .lampiran-note {
+      font-size: 11px;
+      font-weight: 500;
+      margin-top: 5px;
+      line-height: 1.35;
     }
 
-    .btn-submit {
+    .lampiran-required {
+      color: var(--danger-text);
+      font-weight: 600;
+    }
+
+    .lampiran-optional {
+      color: var(--text-muted);
+    }
+
+    .btn-submit-izin {
       width: 100%;
       padding: 13px 16px;
       border: none;
       border-radius: 14px;
       background: var(--primary);
       color: #FFFFFF;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(109, 76, 255, 0.28);
+      box-shadow: 0 8px 20px rgba(109, 76, 255, 0.28);
       margin-top: 4px;
     }
 
-    .btn-submit:hover {
+    .btn-submit-izin:hover:not(:disabled) {
       background: var(--primary-dark);
+    }
+
+    .btn-submit-izin:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .izin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .izin-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .izin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .izin-jenis {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pill-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .st-menunggu {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .st-disetujui {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .st-ditolak {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .izin-dates {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .izin-ket {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .izin-file-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      background: var(--primary-soft);
+      border: 1px dashed #D7CEFA;
+      border-radius: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* Bottom Navigation (5 items) */
@@ -634,173 +424,112 @@
 
   <div class="app-shell">
     <header class="top-header">
-      <div class="header-row">
-        <div>
-          <h1 class="header-title">Izin Pegawai</h1>
-          <div class="header-sub">Rekap & Pengajuan Izin PJLP DISKUK</div>
-        </div>
-        <button type="button" class="btn-add-izin" onclick="openIzinModal()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          <span>Ajukan Izin</span>
-        </button>
-      </div>
+      <h1 class="page-title">Pengajuan Izin</h1>
+      <div id="izinPegawaiSub" class="page-sub">Memuat data pegawai...</div>
     </header>
 
     <main class="main-content">
-      <!-- Baris 1 Bulan, 01 - sekarang & Icon Filter di atas 3 kotak ringkasan -->
-      <div class="period-filter-bar">
-        <div class="period-left">
-          <span class="pill-1bulan">1 Bulan</span>
-          <span id="izinPeriodeRange" class="range-text">01 - 07 Desember 2026</span>
+      <section class="summary-row" aria-label="Ringkasan Izin">
+        <div class="sum-box">
+          <div class="sum-label">Diajukan</div>
+          <div id="sumTotalIzin" class="sum-val">0</div>
         </div>
-        <button
-          type="button"
-          id="openIzinFilterBtn"
-          class="filter-icon-btn"
-          aria-label="Filter Tahun dan Bulan Izin"
-          title="Pilih Tahun & Bulan"
-          onclick="openIzinFilterModal()"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <polygon points="3 5 21 5 14 13 14 19 10 21 10 13 3 5"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- 3 Kotak Ringkasan Jumlah Pengajuan Izin (Bulan Berjalan / Terpilih) -->
-      <section class="rekap-mini-grid" aria-label="Ringkasan Jumlah Pengajuan Izin">
-        <div class="mini-card">
-          <div id="rekapTotalIzin" class="mini-num">0</div>
-          <div class="mini-label">Total Izin</div>
+        <div class="sum-box">
+          <div class="sum-label">Disetujui</div>
+          <div id="sumDisetujuiIzin" class="sum-val">0</div>
         </div>
-        <div class="mini-card">
-          <div id="rekapDisetujui" class="mini-num ok">0</div>
-          <div class="mini-label">Disetujui</div>
-        </div>
-        <div class="mini-card">
-          <div id="rekapPending" class="mini-num warn">0</div>
-          <div class="mini-label">Menunggu</div>
+        <div class="sum-box">
+          <div class="sum-label">Total Hari</div>
+          <div id="sumHariIzin" class="sum-val">0</div>
         </div>
       </section>
 
-      <div class="section-title">
-        <span>Rekap Izin</span>
-        <span id="rekapTotalHariLabel" class="section-badge">Total: 0 hari</span>
-      </div>
+      <section class="form-card" aria-label="Form Pengajuan Izin">
+        <h2 class="card-heading">Form Izin Baru</h2>
 
-      <section id="izinList" class="izin-list" aria-label="Daftar Rekap Izin"></section>
-    </main>
-
-    <!-- POP-UP FILTER TAHUN & BULAN IZIN -->
-    <div id="izinFilterModal" class="filter-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="izinFilterTitle">
-      <div class="filter-modal-card">
-        <div class="sheet-head">
-          <h3 id="izinFilterTitle" class="sheet-title">Filter Tahun & Bulan</h3>
-          <button type="button" class="close-btn" aria-label="Tutup" onclick="closeIzinFilterModal()">&times;</button>
-        </div>
-
-        <form onsubmit="applyIzinYearMonth(event)">
+        <form id="izinForm" onsubmit="handleSubmitIzin(event)">
           <div class="form-group">
-            <label for="izinSelectTahun" class="form-label">Tahun</label>
-            <select id="izinSelectTahun" class="form-control"></select>
-          </div>
-
-          <div class="form-group">
-            <label for="izinSelectBulan" class="form-label">Bulan</label>
-            <select id="izinSelectBulan" class="form-control"></select>
-          </div>
-
-          <div class="modal-actions">
-            <button type="button" class="btn-outline" onclick="resetIzinToCurrentMonth()">Bulan Ini</button>
-            <button type="submit" class="btn-apply">Terapkan</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- MODAL FORM AJUKAN IZIN -->
-    <div id="izinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalFormTitle">
-      <div class="modal-sheet">
-        <div class="sheet-head">
-          <h2 id="modalFormTitle" class="sheet-title">Ajukan Izin</h2>
-          <button type="button" class="close-btn" aria-label="Tutup form" onclick="closeIzinModal()">&times;</button>
-        </div>
-
-        <form id="formAjukanIzin" onsubmit="submitIzin(event)">
-          <div class="form-group">
-            <label for="jenisIzin" class="form-label">Jenis Izin <span class="req-star">*</span></label>
-            <select id="jenisIzin" class="form-control" required onchange="onJenisIzinChange()">
-              <option value="">-- Pilih Jenis Izin --</option>
+            <label for="jenisIzinSelect" class="form-label">
+              Jenis Izin <span class="req-star">*</span>
+            </label>
+            <select id="jenisIzinSelect" class="form-select" onchange="handleJenisIzinChange()" required>
               <option value="Acara Keluarga">Acara Keluarga</option>
               <option value="Anggota Keluarga Meninggal">Anggota Keluarga Meninggal</option>
               <option value="Melahirkan">Melahirkan</option>
+              <option value="Sakit">Sakit</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Tanggal Izin <span class="req-star">*</span></label>
             <div class="date-grid">
               <div>
-                <label for="tglMulai" class="form-label" style="font-size:11px;font-weight:500;color:var(--text-muted);">Mulai</label>
-                <input type="date" id="tglMulai" class="form-control" required onchange="hitungLamaIzin()" />
+                <label for="tglMulaiInput" class="form-label">
+                  Tanggal Mulai <span class="req-star">*</span>
+                </label>
+                <input type="date" id="tglMulaiInput" class="form-input" required />
               </div>
               <div>
-                <label for="tglSelesai" class="form-label" style="font-size:11px;font-weight:500;color:var(--text-muted);">Selesai</label>
-                <input type="date" id="tglSelesai" class="form-control" required onchange="hitungLamaIzin()" />
+                <label for="tglSelesaiInput" class="form-label">
+                  Tanggal Selesai <span class="req-star">*</span>
+                </label>
+                <input type="date" id="tglSelesaiInput" class="form-input" required />
               </div>
             </div>
-          </div>
-
-          <div class="lama-box">
-            <span class="lama-label">Lama Izin</span>
-            <span id="lamaIzinText" class="lama-value">0 hari</span>
-          </div>
-
-          <!-- Input File Pendukung khusus Anggota Keluarga Meninggal & Melahirkan -->
-          <div id="filePendukungBox" class="upload-box">
-            <label for="filePendukung" class="form-label">
-              File Pendukung <span class="req-star">*</span>
-            </label>
-            <input
-              type="file"
-              id="filePendukung"
-              class="form-control"
-              accept=".pdf,.jpg,.jpeg,.png"
-              onchange="onFileSelected()"
-            />
-            <div class="upload-hint">
-              Wajib dilampirkan untuk izin <strong>Anggota Keluarga Meninggal</strong> atau <strong>Melahirkan</strong> (PDF/JPG/PNG).
-            </div>
-            <div id="filePreviewName" class="file-preview-name"></div>
           </div>
 
           <div class="form-group">
-            <label for="keteranganIzin" class="form-label">Keterangan <span class="req-star">*</span></label>
+            <label for="lampiranFileInput" class="form-label">
+              Lampiran File / PDF <span id="lampiranReqStar" class="req-star" style="display:none;">*</span>
+            </label>
+            <div class="file-drop" onclick="document.getElementById('lampiranFileInput').click()">
+              <div class="file-drop-title">Pilih File atau PDF</div>
+              <div id="lampiranFileName" class="file-drop-sub">Format PDF atau gambar (maks. 5 MB)</div>
+            </div>
+            <input
+              type="file"
+              id="lampiranFileInput"
+              accept="application/pdf,image/*"
+              style="display:none;"
+              onchange="handleFileSelected(event)"
+            />
+            <div id="lampiranNoteText" class="lampiran-note lampiran-optional">
+              Opsional untuk Acara Keluarga. Wajib melampirkan file/PDF untuk Anggota Keluarga Meninggal, Melahirkan, dan Sakit.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="keteranganIzinInput" class="form-label">
+              Keterangan <span class="req-star">*</span>
+            </label>
             <textarea
-              id="keteranganIzin"
-              class="form-control"
-              placeholder="Tuliskan keterangan keperluan izin..."
+              id="keteranganIzinInput"
+              class="form-textarea"
+              placeholder="Tuliskan alasan atau keterangan izin..."
               required
             ></textarea>
           </div>
 
-          <button type="submit" class="btn-submit">Ajukan</button>
+          <button type="submit" id="btnKirimIzin" class="btn-submit-izin">
+            Kirim Pengajuan Izin
+          </button>
         </form>
-      </div>
-    </div>
+      </section>
+
+      <h2 class="section-title">Riwayat Pengajuan Izin</h2>
+      <section id="izinHistoryList" class="izin-list" aria-label="Riwayat Izin">
+        <div class="empty-state">Memuat riwayat izin...</div>
+      </section>
+    </main>
 
     <nav class="bottom-nav" aria-label="Navigasi Utama">
-      <button class="nav-btn" data-nav="beranda" onclick="handleNav('beranda', this)">
+      <button class="nav-btn" data-nav="beranda" onclick="navigateTo('beranda.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
         </svg>
         <span>Beranda</span>
       </button>
 
-      <button class="nav-btn" data-nav="rekap" onclick="handleNav('rekap', this)">
+      <button class="nav-btn" data-nav="rekap" onclick="navigateTo('rekap.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="4" width="18" height="17" rx="2"/>
           <line x1="8" y1="2" x2="8" y2="6"/>
@@ -811,7 +540,7 @@
       </button>
 
       <div class="fp-btn-wrap">
-        <button class="fp-btn" aria-label="Presensi Fingerprint" onclick="handleFingerprint()">
+        <button class="fp-btn" aria-label="Presensi Fingerprint" onclick="navigateTo('presensi.html')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
             <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
@@ -823,7 +552,7 @@
         <span class="fp-label">Fingerprint</span>
       </div>
 
-      <button class="nav-btn active" data-nav="izin" onclick="handleNav('izin', this)">
+      <button class="nav-btn active" data-nav="izin" onclick="navigateTo('izin.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
           <polyline points="14 2 14 8 20 8"/>
@@ -833,7 +562,7 @@
         <span>Izin</span>
       </button>
 
-      <button class="nav-btn" data-nav="akun" onclick="handleNav('akun', this)">
+      <button class="nav-btn" data-nav="akun" onclick="navigateTo('akun.html')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="8" r="4"/>
           <path d="M4 20a8 8 0 0 1 16 0"/>
@@ -843,318 +572,222 @@
     </nav>
   </div>
 
+  <script src="api.js"></script>
   <script>
-    const namaBulanList = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    const JENIS_IZIN_DIBOLEHKAN = [
+      "Acara Keluarga",
+      "Anggota Keluarga Meninggal",
+      "Melahirkan",
+      "Sakit"
     ];
 
-    const nowRealTime = new Date();
-    let activeYear = nowRealTime.getFullYear();
-    let activeMonth = nowRealTime.getMonth(); // 0-indexed
-    let isCustomFilter = false;
-
-    let dataIzin = [
-      {
-        id: "IZN-01",
-        jenis: "Acara Keluarga",
-        tglMulai: "2026-12-03",
-        tglSelesai: "2026-12-03",
-        lamaHari: 1,
-        fileNama: null,
-        keterangan: "Menghadiri acara pernikahan saudara kandung di Karanganyar.",
-        status: "Disetujui"
-      },
-      {
-        id: "IZN-02",
-        jenis: "Anggota Keluarga Meninggal",
-        tglMulai: "2026-12-08",
-        tglSelesai: "2026-12-10",
-        lamaHari: 3,
-        fileNama: "surat_keterangan_kematian.pdf",
-        keterangan: "Takziah dan pemakaman keluarga.",
-        status: "Menunggu"
-      },
-      {
-        id: "IZN-03",
-        jenis: "Melahirkan",
-        tglMulai: "2026-11-10",
-        tglSelesai: "2026-11-15",
-        lamaHari: 6,
-        fileNama: "surat_keterangan_lahir.pdf",
-        keterangan: "Cuti/izin melahirkan.",
-        status: "Disetujui"
-      }
+    const JENIS_WAJIB_LAMPIRAN = [
+      "Anggota Keluarga Meninggal",
+      "Melahirkan",
+      "Sakit"
     ];
 
-    function formatTanggalIndo(isoDate) {
-      if (!isoDate) return "-";
-      const parts = isoDate.split("-");
-      if (parts.length !== 3) return isoDate;
-      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      return d.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
-      });
-    }
-
-    function getRangeText(year, monthIndex) {
-      const isCurrent =
-        year === nowRealTime.getFullYear() && monthIndex === nowRealTime.getMonth();
-      const akhirHari = isCurrent
-        ? nowRealTime.getDate()
-        : new Date(year, monthIndex + 1, 0).getDate();
-
-      return `01 - ${String(akhirHari).padStart(2, "0")} ${namaBulanList[monthIndex]} ${year}`;
-    }
-
-    function getStatusClass(status) {
-      if (status === "Disetujui") return "status-pill st-approved";
-      if (status === "Ditolak") return "status-pill st-rejected";
-      return "status-pill st-pending";
-    }
-
-    function filterByYearMonth(items, year, monthIndex) {
-      return items.filter(item => {
-        if (!item.tglMulai) return false;
-        const [y, m] = item.tglMulai.split("-").map(Number);
-        return y === year && (m - 1) === monthIndex;
-      });
-    }
-
-    function renderRekapIzin() {
-      document.getElementById("izinPeriodeRange").textContent = getRangeText(activeYear, activeMonth);
-
-      const filterBtn = document.getElementById("openIzinFilterBtn");
-      if (isCustomFilter) {
-        filterBtn.classList.add("has-custom");
-      } else {
-        filterBtn.classList.remove("has-custom");
-      }
-
-      const filteredItems = filterByYearMonth(dataIzin, activeYear, activeMonth);
-
-      const total = filteredItems.length;
-      const disetujui = filteredItems.filter(i => i.status === "Disetujui").length;
-      const menunggu = filteredItems.filter(i => i.status === "Menunggu").length;
-      const totalHari = filteredItems.reduce((acc, item) => acc + Number(item.lamaHari || 0), 0);
-
-      document.getElementById("rekapTotalIzin").textContent = total;
-      document.getElementById("rekapDisetujui").textContent = disetujui;
-      document.getElementById("rekapPending").textContent = menunggu;
-      document.getElementById("rekapTotalHariLabel").textContent = `Total: ${totalHari} hari`;
-
-      const listEl = document.getElementById("izinList");
-      if (filteredItems.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">Tidak ada pengajuan izin pada ${namaBulanList[activeMonth]} ${activeYear}.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filteredItems.map(item => `
-        <article class="izin-card">
-          <div class="izin-top">
-            <div class="izin-type">${item.jenis}</div>
-            <span class="izin-duration">${item.lamaHari} hari</span>
-          </div>
-          <div class="izin-dates">
-            ${formatTanggalIndo(item.tglMulai)} – ${formatTanggalIndo(item.tglSelesai)}
-          </div>
-          <div class="izin-desc">${item.keterangan}</div>
-          <div class="izin-footer">
-            ${
-              item.fileNama
-                ? `<span class="file-tag" title="${item.fileNama}">Lampiran: ${item.fileNama}</span>`
-                : `<span class="file-tag" style="opacity:0.65;">Tanpa lampiran</span>`
-            }
-            <span class="${getStatusClass(item.status)}">${item.status}</span>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    function initIzinYearMonthSelects() {
-      const yearSelect = document.getElementById("izinSelectTahun");
-      const monthSelect = document.getElementById("izinSelectBulan");
-      const currentY = nowRealTime.getFullYear();
-
-      yearSelect.innerHTML = "";
-      for (let y = currentY - 2; y <= currentY + 1; y++) {
-        const opt = document.createElement("option");
-        opt.value = y;
-        opt.textContent = y;
-        if (y === activeYear) opt.selected = true;
-        yearSelect.appendChild(opt);
-      }
-
-      monthSelect.innerHTML = "";
-      namaBulanList.forEach((nama, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = nama;
-        if (idx === activeMonth) opt.selected = true;
-        monthSelect.appendChild(opt);
-      });
-    }
-
-    function openIzinFilterModal() {
-      initIzinYearMonthSelects();
-      document.getElementById("izinFilterModal").classList.add("show");
-    }
-
-    function closeIzinFilterModal() {
-      document.getElementById("izinFilterModal").classList.remove("show");
-    }
-
-    function applyIzinYearMonth(event) {
-      event.preventDefault();
-      activeYear = parseInt(document.getElementById("izinSelectTahun").value, 10);
-      activeMonth = parseInt(document.getElementById("izinSelectBulan").value, 10);
-      isCustomFilter = !(
-        activeYear === nowRealTime.getFullYear() && activeMonth === nowRealTime.getMonth()
-      );
-      closeIzinFilterModal();
-      renderRekapIzin();
-      showToast(`Menampilkan izin ${namaBulanList[activeMonth]} ${activeYear}`);
-    }
-
-    function resetIzinToCurrentMonth() {
-      activeYear = nowRealTime.getFullYear();
-      activeMonth = nowRealTime.getMonth();
-      isCustomFilter = false;
-      closeIzinFilterModal();
-      renderRekapIzin();
-      showToast("Kembali ke bulan berjalan");
-    }
-
-    function openIzinModal() {
-      document.getElementById("formAjukanIzin").reset();
-      document.getElementById("lamaIzinText").textContent = "0 hari";
-      document.getElementById("filePendukungBox").classList.remove("show");
-      document.getElementById("filePendukung").required = false;
-      document.getElementById("filePreviewName").textContent = "";
-      document.getElementById("izinModal").classList.add("show");
-    }
-
-    function closeIzinModal() {
-      document.getElementById("izinModal").classList.remove("show");
-    }
-
-    function onJenisIzinChange() {
-      const jenis = document.getElementById("jenisIzin").value;
-      const fileBox = document.getElementById("filePendukungBox");
-      const fileInput = document.getElementById("filePendukung");
-
-      const butuhFile =
-        jenis === "Anggota Keluarga Meninggal" || jenis === "Melahirkan";
-
-      if (butuhFile) {
-        fileBox.classList.add("show");
-        fileInput.required = true;
-      } else {
-        fileBox.classList.remove("show");
-        fileInput.required = false;
-        fileInput.value = "";
-        document.getElementById("filePreviewName").textContent = "";
-      }
-    }
-
-    function onFileSelected() {
-      const fileInput = document.getElementById("filePendukung");
-      const previewEl = document.getElementById("filePreviewName");
-      if (fileInput.files && fileInput.files.length > 0) {
-        previewEl.textContent = `File dipilih: ${fileInput.files[0].name}`;
-      } else {
-        previewEl.textContent = "";
-      }
-    }
-
-    function hitungLamaIzin() {
-      const mulaiVal = document.getElementById("tglMulai").value;
-      const selesaiVal = document.getElementById("tglSelesai").value;
-      const lamaEl = document.getElementById("lamaIzinText");
-
-      if (!mulaiVal || !selesaiVal) {
-        lamaEl.textContent = "0 hari";
-        return 0;
-      }
-
-      const d1 = new Date(mulaiVal + "T00:00:00");
-      const d2 = new Date(selesaiVal + "T00:00:00");
-
-      if (d2 < d1) {
-        lamaEl.textContent = "Tanggal tidak valid";
-        return 0;
-      }
-
-      const diffMs = d2 - d1;
-      const hari = Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1;
-      lamaEl.textContent = `${hari} hari`;
-      return hari;
-    }
-
-    function submitIzin(event) {
-      event.preventDefault();
-
-      const jenis = document.getElementById("jenisIzin").value;
-      const tglMulai = document.getElementById("tglMulai").value;
-      const tglSelesai = document.getElementById("tglSelesai").value;
-      const lamaHari = hitungLamaIzin();
-      const keterangan = document.getElementById("keteranganIzin").value.trim();
-      const fileInput = document.getElementById("filePendukung");
-
-      if (lamaHari <= 0) {
-        showToast("Tanggal selesai harus sama atau setelah tanggal mulai.");
-        return;
-      }
-
-      const butuhFile =
-        jenis === "Anggota Keluarga Meninggal" || jenis === "Melahirkan";
-      let fileNama = null;
-
-      if (butuhFile) {
-        if (!fileInput.files || fileInput.files.length === 0) {
-          showToast(`Harap unggah file pendukung untuk izin ${jenis}.`);
-          return;
-        }
-        fileNama = fileInput.files[0].name;
-      }
-
-      dataIzin.unshift({
-        id: "IZN-" + String(Date.now()).slice(-4),
-        jenis,
-        tglMulai,
-        tglSelesai,
-        lamaHari,
-        fileNama,
-        keterangan,
-        status: "Menunggu"
-      });
-
-      renderRekapIzin();
-      closeIzinModal();
-      showToast("Pengajuan izin berhasil dikirim.");
-    }
+    const lampiranState = {
+      base64: "",
+      namaFile: "",
+      mimeType: ""
+    };
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
     }
 
-    function handleNav(menu, btnEl) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btnEl.classList.add("active");
-      showToast(`Membuka menu: ${menu.toUpperCase()}`);
+    function navigateTo(targetPage) {
+      window.location.href = targetPage;
     }
 
-    function handleFingerprint() {
-      showToast("Membuka mode Presensi Fingerprint");
+    function isLampiranWajib(jenis) {
+      return JENIS_WAJIB_LAMPIRAN.indexOf(jenis) !== -1;
     }
 
-    renderRekapIzin();
+    function handleJenisIzinChange() {
+      const jenis = document.getElementById("jenisIzinSelect").value;
+      const wajib = isLampiranWajib(jenis);
+      const star = document.getElementById("lampiranReqStar");
+      const note = document.getElementById("lampiranNoteText");
+
+      star.style.display = wajib ? "inline" : "none";
+      if (wajib) {
+        note.className = "lampiran-note lampiran-required";
+        note.textContent = `Wajib melampirkan file/PDF pendukung untuk izin ${jenis}.`;
+      } else {
+        note.className = "lampiran-note lampiran-optional";
+        note.textContent = "Opsional untuk Acara Keluarga. Wajib melampirkan file/PDF untuk Anggota Keluarga Meninggal, Melahirkan, dan Sakit.";
+      }
+    }
+
+    function handleFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const maxBytes = 5 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        showToast("Ukuran file maksimal 5 MB.");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        lampiranState.base64 = e.target.result;
+        lampiranState.namaFile = file.name;
+        lampiranState.mimeType = file.type || "application/octet-stream";
+        document.getElementById("lampiranFileName").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLampiran() {
+      lampiranState.base64 = "";
+      lampiranState.namaFile = "";
+      lampiranState.mimeType = "";
+      document.getElementById("lampiranFileInput").value = "";
+      document.getElementById("lampiranFileName").textContent = "Format PDF atau gambar (maks. 5 MB)";
+    }
+
+    function renderIzinList(items) {
+      const container = document.getElementById("izinHistoryList");
+      if (!Array.isArray(items) || !items.length) {
+        container.innerHTML = `<div class="empty-state">Belum ada pengajuan izin pada periode ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const status = String(item.status_validasi || "Menunggu");
+        let pillClass = "st-menunggu";
+        if (status === "Disetujui") pillClass = "st-disetujui";
+        else if (status === "Ditolak") pillClass = "st-ditolak";
+
+        const linkHtml = item.url_lampiran
+          ? `<a class="izin-file-link" href="${item.url_lampiran}" target="_blank" rel="noopener">Lihat Lampiran (${item.nama_file || "File"})</a>`
+          : "";
+
+        return `
+          <article class="izin-card">
+            <div class="izin-top">
+              <span class="izin-jenis">${item.jenis_izin || "-"}</span>
+              <span class="pill-status ${pillClass}">${status}</span>
+            </div>
+            <div class="izin-dates">${item.tanggal_mulai} s.d. ${item.tanggal_selesai} (${item.lama_hari || 1} hari)</div>
+            <div class="izin-ket">${item.keterangan || "-"}</div>
+            ${linkHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadIzinData(showNotice = false) {
+      if (typeof PresensiAPI === "undefined") {
+        showToast("api.js belum termuat.");
+        return;
+      }
+
+      const user = PresensiAPI.getUser();
+      if (!user || !user.id_pegawai) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      document.getElementById("izinPegawaiSub").textContent =
+        `${user.nama_lengkap || "Pegawai"} • ${user.kategori_jabatan || "PJLP"}`;
+
+      const now = new Date();
+      try {
+        const data = await PresensiAPI.getIzin(user.id_pegawai, now.getFullYear(), now.getMonth());
+        const sum = data.summary || {};
+        document.getElementById("sumTotalIzin").textContent = Number(sum.total || 0);
+        document.getElementById("sumDisetujuiIzin").textContent = Number(sum.disetujui || 0);
+        document.getElementById("sumHariIzin").textContent = Number(sum.totalHari || 0);
+
+        renderIzinList(data.items || []);
+        if (showNotice) {
+          showToast("Riwayat izin diperbarui.");
+        }
+      } catch (err) {
+        document.getElementById("izinHistoryList").innerHTML =
+          `<div class="empty-state">${err.message || "Gagal memuat data izin."}</div>`;
+        showToast(err.message || "Gagal memuat data izin.");
+      }
+    }
+
+    async function handleSubmitIzin(event) {
+      event.preventDefault();
+      if (typeof PresensiAPI === "undefined") {
+        showToast("api.js belum termuat.");
+        return;
+      }
+
+      const user = PresensiAPI.getUser();
+      if (!user || !user.id_pegawai) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const jenisIzin = document.getElementById("jenisIzinSelect").value;
+      const tglMulai = document.getElementById("tglMulaiInput").value;
+      const tglSelesai = document.getElementById("tglSelesaiInput").value;
+      const keterangan = document.getElementById("keteranganIzinInput").value.trim();
+
+      if (JENIS_IZIN_DIBOLEHKAN.indexOf(jenisIzin) === -1) {
+        showToast("Jenis izin tidak diperbolehkan.");
+        return;
+      }
+
+      if (!tglMulai || !tglSelesai || tglSelesai < tglMulai) {
+        showToast("Periksa kembali tanggal mulai dan tanggal selesai izin.");
+        return;
+      }
+
+      if (isLampiranWajib(jenisIzin) && !lampiranState.base64) {
+        showToast(`Wajib melampirkan file/PDF untuk izin ${jenisIzin}.`);
+        return;
+      }
+
+      if (!keterangan) {
+        showToast("Keterangan izin wajib diisi.");
+        return;
+      }
+
+      const btn = document.getElementById("btnKirimIzin");
+      btn.disabled = true;
+      btn.textContent = "Mengirim izin...";
+
+      try {
+        await PresensiAPI.submitIzin({
+          id_pegawai: user.id_pegawai,
+          jenis_izin: jenisIzin,
+          tanggal_mulai: tglMulai,
+          tanggal_selesai: tglSelesai,
+          keterangan: keterangan,
+          file_base64: lampiranState.base64,
+          nama_file: lampiranState.namaFile,
+          mime_type: lampiranState.mimeType
+        });
+
+        document.getElementById("izinForm").reset();
+        resetLampiran();
+        handleJenisIzinChange();
+        showToast("Pengajuan izin berhasil dikirim.");
+        await loadIzinData(false);
+      } catch (err) {
+        showToast(err.message || "Gagal mengirim pengajuan izin.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Pengajuan Izin";
+      }
+    }
+
+    handleJenisIzinChange();
+    loadIzinData(false);
   </script>
 </body>
 </html>
